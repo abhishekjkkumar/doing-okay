@@ -180,14 +180,27 @@ const P=[
  ["s1","The client changes everything at 6 pm on Friday. I stay calm.","Deep breaths..."],
  ["s2","I replay that one awkward email in my head for days.","We've all hit Reply All once.",1],
  ["o1","New tool, new process, new idea? Let me try it first!","Ooh, shiny."],
- ["o2","If it isn't broken, please don't 'improve' it.","Wise words, honestly.",1]
+ ["o2","If it isn't broken, please don't 'improve' it.","Wise words, honestly.",1],
+ ["e3","I'm the first to unmute and say hi on a video call.","Hello? Can everyone hear me?"],
+ ["a3","I remember everyone's birthday and I bring the cake.","Okie wants a slice."],
+ ["c3","My desktop has zero random files on it.","Not even one 'final_final_v3'?"],
+ ["s3","A 'quick call?' message from my manager doesn't scare me.","The scariest two words at work."],
+ ["o3","I tried a weird new food this year and loved it.","Brave. Very brave."],
+ ["e4","After a big office party, I need a full day of silence.","Social battery: 2%.",1],
+ ["a4","I will argue about the best biryani until I win.","This is a safe space. Mostly.",1],
+ ["c4","There's a 'do it later' task from last month still on my list.","It's fine. It's totally fine.",1],
+ ["s4","I check work email on holiday, just in case.","Put the phone down!",1],
+ ["o4","I'd rather reuse the old template than design a new one.","Why fix what works, right?",1]
 ];
 const B=[
  ["w1","In the last two weeks, I've felt cheerful and in good spirits.",FQ],["w2","I've felt calm and relaxed.",FQ],["w3","I've woken up feeling rested.",FQ],
  ["w4","I've had energy for things I enjoy outside work.",FQ],["w5","I've felt low or hopeless.",FQ,1],
  ["b1","My workload is manageable in normal working hours.",AG],["b2","I can switch off from work after hours.",AG],
  ["b3","I feel emotionally drained at the end of the workday.",AG,1],["b4","Work stress has affected my sleep or health this month.",AG,1],
- ["u1","I can talk to my manager about stress without it being held against me.",AG],["u2","I feel valued for the work I do.",AG]
+ ["u1","I can talk to my manager about stress without it being held against me.",AG],["u2","I feel valued for the work I do.",AG],
+ ["w6","I've been able to focus on my work.",FQ],["w7","I've felt lonely or left out at work.",FQ,1],
+ ["b5","I take proper breaks during the day.",AG],["b6","I often work late nights or weekends.",AG,1],["b7","My deadlines and targets feel realistic.",AG],
+ ["u3","I know what mental health support the company offers.",AG],["u4","I'd feel comfortable using that support if I needed it.",AG],["u5","My team has my back when things get tough.",AG]
 ];
 const WX=[["sun","Sunny","Feeling great"],["part","Partly cloudy","Good with a few dips"],["rain","Rainy","A heavy couple of weeks"],["storm","Stormy","Really struggling"]];
 const T=[["Social energy","e","Recharges alone","Recharges with people"],["Team warmth","a","Direct and challenging","Cooperative and helping"],["Planning","c","Wings it","Plans everything"],["Calm under pressure","s","Feels it strongly","Unflappable"],["Curiosity","o","Loves routine","Loves new ideas"]];
@@ -221,17 +234,17 @@ const steps=["intro",...P.map((_,i)=>"p"+i),"wx","bi",...B.map((_,i)=>"b"+i),"re
 let st={i:0,name:"",a:{},wx:null};
 let me=null,db=null,uid=null,players=[];
 const val=(id,rev)=>rev?6-st.a[id]:st.a[id];
-function traits(){return T.map(t=>{const p1=P.find(p=>p[0]===t[1]+"1"),p2=P.find(p=>p[0]===t[1]+"2");return Math.round(((val(p1[0])+val(p2[0],1))/2-1)/4*100);});}
+function traits(){return T.map(t=>{const qs=P.filter(p=>p[0][0]===t[1]),v=qs.reduce((s,p)=>s+val(p[0],!!p[3]),0)/qs.length;return Math.round((v-1)/4*100);});}
 function typeOf(tr){let k="al",best=10;tr.forEach((p,i)=>{if(Math.abs(p-50)>best){best=Math.abs(p-50);k=T[i][1]+(p>50?"H":"L");}});return k;}
 function render(dir){
   const s=steps[st.i],c=$("qcard"),done=st.i;
   const dots=`<div class="dots" aria-label="Question ${Math.max(0,st.i)} of ${steps.length-2}">${steps.slice(1,-1).map((_,j)=>`<i class="${j+1<st.i?"d":j+1===st.i?"c":""}"></i>`).join("")}</div>`;
   const back=st.i>1?`<button class="btn ghost" id="back">Back</button>`:"";
   let h="";
-  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 6 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type. You can take it once.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them. Your name can't be changed once you start.</p>`;}
+  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 8 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type. You can take it once.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them. Your name can't be changed once you start.</p>`;}
   else if(s[0]==="p"){const q=P[+s.slice(1)];h=`${dots}<span class="tag">Your work personality</span><h2>${q[1]}</h2><div class="opts">${FUN.map((l,j)=>`<button data-a="${q[0]}" data-v="${j+1}" aria-pressed="${st.a[q[0]]===j+1}">${l}</button>`).join("")}</div><div class="row">${back}</div>`;}
   else if(s==="wx"){h=`${dots}<span class="tag">Team weather</span><h2>What's your weather been for the last two weeks?</h2><div class="wx">${WX.map(w=>`<button data-w="${w[0]}" aria-pressed="${st.wx===w[0]}">${wx(w[0])}<b>${w[1]}</b><small>${w[2]}</small></button>`).join("")}</div><div class="row">${back}</div>`;}
-  else if(s==="bi"){okie($("okie"),"smile","hop");h=`${dots}<span class="tag priv">Seen only by the organiser</span><h2>Quick battery check</h2><p class="say">Now 11 short questions on how you've been feeling. Only the organiser sees these, to understand how everyone is really doing and where help is needed. Colleagues never see them. Please be honest.</p><div class="row">${back}<button class="btn" id="go">Got it</button></div>`;}
+  else if(s==="bi"){okie($("okie"),"smile","hop");h=`${dots}<span class="tag priv">Seen only by the organiser</span><h2>Quick battery check</h2><p class="say">Now 19 short questions on how you've been feeling. Only the organiser sees these, to understand how everyone is really doing and where help is needed. Colleagues never see them. Please be honest.</p><div class="row">${back}<button class="btn" id="go">Got it</button></div>`;}
   else if(s[0]==="b"){const q=B[+s.slice(1)];h=`${dots}<span class="tag priv">Organiser only</span><h2>${q[1]}</h2><div class="opts">${q[2].map((l,j)=>`<button data-a="${q[0]}" data-v="${j+1}" aria-pressed="${st.a[q[0]]===j+1}">${l}</button>`).join("")}</div><div class="row">${back}</div>`;}
   else h=reveal();
   c.innerHTML=h;c.classList.remove("slide");void c.offsetWidth;if(dir)c.classList.add("slide");
@@ -240,7 +253,7 @@ function render(dir){
   if(s[0]==="p"&&dir)setTimeout(()=>say(P[+s.slice(1)][2]),900);
 }
 function battery(){
-  const w=["w1","w2","w3","w4","w5"].map(k=>val(k,k==="w5")),b=["b1","b2","b3","b4"].map(k=>val(k,k==="b3"||k==="b4")),u=["u1","u2"].map(k=>val(k));
+  const g=c=>B.filter(q=>q[0][0]===c).map(q=>val(q[0],!!q[3])),w=g("w"),b=g("b"),u=g("u");
   const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
   return{w:av(w),b:av(b),u:av(u)};
 }
