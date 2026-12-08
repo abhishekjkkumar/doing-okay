@@ -241,7 +241,7 @@ function render(dir){
   const dots=`<div class="dots" aria-label="Question ${Math.max(0,st.i)} of ${steps.length-2}">${steps.slice(1,-1).map((_,j)=>`<i class="${j+1<st.i?"d":j+1===st.i?"c":""}"></i>`).join("")}</div>`;
   const back=st.i>1?`<button class="btn ghost" id="back">Back</button>`:"";
   let h="";
-  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 8 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type. You can take it once.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them. Your name can't be changed once you start.</p>`;}
+  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 8 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them.</p>`;}
   else if(s[0]==="p"){const q=P[+s.slice(1)];h=`${dots}<span class="tag">Your work personality</span><h2>${q[1]}</h2><div class="opts">${FUN.map((l,j)=>`<button data-a="${q[0]}" data-v="${j+1}" aria-pressed="${st.a[q[0]]===j+1}">${l}</button>`).join("")}</div><div class="row">${back}</div>`;}
   else if(s==="wx"){h=`${dots}<span class="tag">Team weather</span><h2>What's your weather been for the last two weeks?</h2><div class="wx">${WX.map(w=>`<button data-w="${w[0]}" aria-pressed="${st.wx===w[0]}">${wx(w[0])}<b>${w[1]}</b><small>${w[2]}</small></button>`).join("")}</div><div class="row">${back}</div>`;}
   else if(s==="bi"){okie($("okie"),"smile","hop");h=`${dots}<span class="tag priv">Seen only by the organiser</span><h2>Quick battery check</h2><p class="say">Now 19 short questions on how you've been feeling. Only the organiser sees these, to understand how everyone is really doing and where help is needed. Colleagues never see them. Please be honest.</p><div class="row">${back}<button class="btn" id="go">Got it</button></div>`;}
@@ -268,7 +268,7 @@ function reveal(){
   return `<div class="type"><span class="tag">${esc(st.name)}, you are...</span><svg viewBox="0 0 150 150" aria-hidden="true">${blob(ty[4],"smile")}</svg><div class="big">${ty[0]}</div><p class="say">${ty[1]}</p></div>
   <div class="pair"><div><small>Superpower</small><b>${ty[2]}</b></div><div><small>Kryptonite</small><b>${ty[3]}</b></div></div>
   ${T.map((t,i)=>`<div class="tr"><b>${t[0]}</b><div class="spec"><i style="left:${tr[i]}%"></i></div><div class="ends"><span>${t[2]}</span><span>${t[3]}</span></div></div>`).join("")}
-  <p class="say" id="shareMsg" role="status">Saving your answers...</p>
+  <p class="say" id="shareMsg" role="status">Saving your answers...</p><div class="row"><button class="btn ghost" id="again">Play again</button></div>
   <hr style="border:0;border-top:2px dashed var(--line);margin:22px 0">
   <span class="tag priv">Your battery · organiser only</span><h2 style="font-size:26px">Your battery: ${lvl[0]}</h2>
   <div class="batt">${bat(bt.w)}<p style="margin:0">${lvl[1]}</p></div>
@@ -318,6 +318,7 @@ $("qcard").addEventListener("click",async e=>{
   if(b.id==="go"){if(st.i===0){const n=$("nm").value.trim().replace(/\s+/g," ");if(n.length<3||!/[\p{L}]/u.test(n)){$("nmMsg").textContent="Please enter your full name.";$("nm").focus();okie($("okie"),"sad","wiggle");return;}if(!n.includes(" ")&&!$("nm").dataset.ok){$("nm").dataset.ok=1;$("nmMsg").textContent="Please add your last name too. If you only use one name, tap Let's go again.";okie($("okie"),"sad","wiggle");return;}st.name=n;}next();return;}
   if(b.id==="back"){busy=false;st.i--;render(1);return;}
   if(b.id==="retry"){save();return;}
+  if(b.id==="again"){st={i:0,name:"",a:{},wx:null};me=null;saved=false;busy=false;render(1);sfx.whoosh();window.scrollTo({top:0,behavior:"smooth"});return;}
   if((b.dataset.a||b.dataset.w)&&busy)return;
   if(b.dataset.a||b.dataset.w)busy=true;
   if(b.dataset.a){const v=+b.dataset.v,isB=b.dataset.a[0]!=="e"&&b.dataset.a[0]!=="a"&&b.dataset.a[0]!=="c"&&b.dataset.a[0]!=="s"&&b.dataset.a[0]!=="o";st.a[b.dataset.a]=v;b.setAttribute("aria-pressed","true");
@@ -349,7 +350,6 @@ async function save(){
   try{
     await fetch(FORM,{method:"POST",mode:"no-cors",body:f});
     saved=true;
-    try{localStorage.setItem(DONE_KEY,JSON.stringify({name:me.name,type:me.type}));}catch(_){}
     m.textContent="Done! Your answers are saved for the organiser. Thanks for taking part.";
   }catch(_){fail("Couldn't send your answers. Check your internet connection.");}
 }
@@ -440,8 +440,9 @@ function already(p){
   $("qcard").innerHTML=`<span class="tag">Already done</span><h2>Thanks, ${esc(p.name)}! You've already taken part.</h2><div class="type"><svg viewBox="0 0 150 150" aria-hidden="true">${blob(ty[4],"smile")}</svg><div class="big">${ty[0]}</div><p class="say">${ty[1]}</p></div><p class="note">Each person can take the quiz once. If you need to retake it, ask the organiser.</p>`;
 }
 // one attempt per device
-if(location.hash==="#reset"){try{localStorage.removeItem(DONE_KEY);}catch(_){}history.replaceState(null,"",location.pathname);}
-try{const d=JSON.parse(localStorage.getItem(DONE_KEY)||"null");if(d&&d.name&&d.type)already(d);}catch(_){}
+// unlimited attempts: clear any old "already done" memory
+try{localStorage.removeItem(DONE_KEY);}catch(_){}
+if(location.hash==="#reset")history.replaceState(null,"",location.pathname);
 }
 </script>
 </body>
