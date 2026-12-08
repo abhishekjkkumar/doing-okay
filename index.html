@@ -98,6 +98,9 @@ tr.flag td{background:color-mix(in srgb,var(--coral) 12%,transparent)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
 .guide ol{padding-left:20px;margin:6px 0 0}.guide li{margin-bottom:6px}
 nav[hidden]{display:none}
+.mytag{margin:12px auto 0;display:inline-block;background:var(--sun);color:#1a1d3a;border-radius:16px;padding:10px 18px;animation:flip .8s .4s cubic-bezier(.2,1.4,.4,1) both}
+.mytag small{display:block;font-size:13px;color:#1a1d3a;opacity:.8}
+.mytag b{font-size:clamp(20px,4vw,26px);line-height:1.15}
 .mute{display:flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--sky2);color:var(--ink);cursor:pointer}
 .mute svg{width:22px;height:22px}
 .host{position:sticky;top:20px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -255,6 +258,15 @@ let st={i:0,name:"",a:{},wx:null};
 let me=null,db=null,uid=null,players=[];
 const val=(id,rev)=>rev?6-st.a[id]:st.a[id];
 function traits(){return T.map(t=>{const qs=P.filter(p=>p[0][0]===t[1]),v=qs.reduce((s,p)=>s+val(p[0],!!p[3]),0)/qs.length;return Math.round((v-1)/4*100);});}
+// funny word for the tag, taken from the fun answer the person agreed with most
+const FUNTAG={e1:"Lunch-Crew",e3:"First-to-Unmute",e5:"Meeting-Loving",e6:"Gossip-Radar",e7:"Emoji-Fluent",e8:"Always-Calling",a3:"Cake-Bringing",a4:"Biryani-Debating",c1:"List-Making",c2:"11:58 pm",c3:"Clean-Desktop",c5:"47-Tab",c6:"Inbox-Zero",s4:"Holiday-Emailing",o1:"Early-Adopter",o3:"Food-Adventuring",o5:"YouTube-Certified",o6:"Skill-Hunting",f1:"Meeting-Surviving",f2:"Lunch-Powered",f3:"Chai-Powered",f4:"Chair-Guarding",f5:"Screen-Sharing",f6:"Excel-Dodging"};
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h;}
+function tagOf(name,type){
+  const ks=Object.keys(FUNTAG).filter(k=>st.a[k]);let best=0;ks.forEach(k=>{if(st.a[k]>best)best=st.a[k];});
+  const top=ks.filter(k=>st.a[k]===best);const adj=best>=4&&top.length?FUNTAG[top[hash(name)%top.length]]:"Low-Key";
+  return "The "+adj+" "+TY[type][0].replace(/^The /,"");
+}
+function funAnswers(){return Object.keys(FUNTAG).filter(k=>st.a[k]).map(k=>k+":"+st.a[k]).join(",");}
 function typeOf(tr){let k="al",best=10;tr.forEach((p,i)=>{if(Math.abs(p-50)>best){best=Math.abs(p-50);k=T[i][1]+(p>50?"H":"L");}});return k;}
 function render(dir){
   const s=steps[st.i],c=$("qcard"),done=st.i;
@@ -281,11 +293,11 @@ function bat(v){const f=Math.max(.08,(v-1)/4),col=v>=3.5?"#2fbf71":v>=2.5?"#ffc9
 function reveal(){
   const tr=traits(),k=typeOf(tr),ty=TY[k],bt=battery();
   const r1=v=>Math.round(v*10)/10;
-  me={name:st.name,type:k,tr,wx:st.wx,w:r1(bt.w),b:r1(bt.b),u:r1(bt.u),low:st.a.w5>=3};
+  me={name:st.name,type:k,tr,wx:st.wx,w:r1(bt.w),b:r1(bt.b),u:r1(bt.u),low:st.a.w5>=3,tag:tagOf(st.name,k),fun:funAnswers()};
   okie($("okie"),"wow","hop");confetti();
   const lvl=bt.w>=4?["Fully charged","You're in a good place. Notice what's helping and protect it."]:bt.w>=3?["Doing okay","Mostly steady with a few dips. Small changes to rest and workload go a long way."]:bt.w>=2?["Running low","You've been carrying a lot. It's worth talking to someone you trust."]:["Needs a recharge","Things sound hard right now. Please talk to someone today. You don't have to manage this alone."];
   const flag=bt.w<2.5||st.a.w5>=3||st.wx==="storm";
-  return `<div class="type"><span class="tag">${esc(st.name)}, you are...</span><svg viewBox="0 0 150 150" aria-hidden="true">${blob(ty[4],"smile")}</svg><div class="big">${ty[0]}</div><p class="say">${ty[1]}</p></div>
+  return `<div class="type"><span class="tag">${esc(st.name)}, you are...</span><svg viewBox="0 0 150 150" aria-hidden="true">${blob(ty[4],"smile")}</svg><div class="big">${ty[0]}</div><p class="say">${ty[1]}</p><p class="mytag"><small>Your personal tag</small><b>${esc(me.tag)}</b></p></div>
   <div class="pair"><div><small>Superpower</small><b>${ty[2]}</b></div><div><small>Kryptonite</small><b>${ty[3]}</b></div></div>
   ${T.map((t,i)=>`<div class="tr"><b>${t[0]}</b><div class="spec"><i style="left:${tr[i]}%"></i></div><div class="ends"><span>${t[2]}</span><span>${t[3]}</span></div></div>`).join("")}
   <p class="say" id="shareMsg" role="status">Saving your answers...</p><div class="row"><button class="btn ghost" id="again">Play again</button></div>
@@ -367,6 +379,8 @@ async function save(){
   f.append("entry.1908889534",me.u.toFixed(1));
   f.append("entry.1076504003",(me.low||me.wx==="storm"||me.w<2.5)?"YES - talk soon":"No");
   f.append("entry.1031908209",T.map((t,i)=>t[0]+" "+me.tr[i]).join(", "));
+  f.append("entry.414054614",me.tag);
+  f.append("entry.1094613052",me.fun);
   try{
     await fetch(FORM,{method:"POST",mode:"no-cors",body:f});
     saved=true;
