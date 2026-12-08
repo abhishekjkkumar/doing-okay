@@ -427,6 +427,7 @@ function already(p){
   $("qcard").innerHTML=`<span class="tag">Already done</span><h2>Thanks, ${esc(p.name)}! You've already taken part.</h2><div class="type"><svg viewBox="0 0 150 150" aria-hidden="true">${blob(ty[4],"smile")}</svg><div class="big">${ty[0]}</div><p class="say">${ty[1]}</p></div><p class="note">Each person can take the quiz once. If you need to retake it, ask the organiser.</p>`;
 }
 // one attempt per device
+if(location.hash==="#reset"){try{localStorage.removeItem(DONE_KEY);}catch(_){}history.replaceState(null,"",location.pathname);}
 try{const d=JSON.parse(localStorage.getItem(DONE_KEY)||"null");if(d&&d.name&&d.type)already(d);}catch(_){}
 }
 </script>
