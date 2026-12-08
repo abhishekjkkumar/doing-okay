@@ -190,7 +190,21 @@ const P=[
  ["a4","I will argue about the best biryani until I win.","This is a safe space. Mostly.",1],
  ["c4","There's a 'do it later' task from last month still on my list.","It's fine. It's totally fine.",1],
  ["s4","I check work email on holiday, just in case.","Put the phone down!",1],
- ["o4","I'd rather reuse the old template than design a new one.","Why fix what works, right?",1]
+ ["o4","I'd rather reuse the old template than design a new one.","Why fix what works, right?",1],
+ ["c5","My browser has 47 tabs open right now.","Okie can hear your laptop fan.",1],
+ ["e5","I secretly enjoy a meeting that could've been an email.","Free snacks AND attendance? Sure."],
+ ["f2","My mood depends on what's for lunch.","Okie votes for biryani."],
+ ["e6","I know all the office gossip before anyone else.","Spill the chai!"],
+ ["f5","I've said 'Can you see my screen?' more than once today.","We can see it. Promise."],
+ ["e7","I use emojis in work chats.","Thumbs up, smiley face, rocket."],
+ ["o5","I've watched a YouTube tutorial to fix something at work.","Self-taught legend."],
+ ["c6","I reply to emails within 5 minutes.","Inbox zero hero?"],
+ ["f1","I've joined a meeting and had no idea why I was there.","Just nod and take notes."],
+ ["f3","I've had more than 3 chais before noon.","Chai is a personality trait."],
+ ["f4","I have a favourite chair and I get upset if someone takes it.","That's YOUR chair. Everyone knows."],
+ ["f6","I still don't know how to use half of Excel.","VLOOKUP is scary. It's okay."],
+ ["e8","I'd rather call than type a long message.","Ring ring! Who's there?"],
+ ["o6","I want to learn a completely new skill this year.","Okie wants to learn juggling."]
 ];
 const B=[
  ["w1","In the last two weeks, I've felt cheerful and in good spirits.",FQ],["w2","I've felt calm and relaxed.",FQ],["w3","I've woken up feeling rested.",FQ],
@@ -200,7 +214,13 @@ const B=[
  ["u1","I can talk to my manager about stress without it being held against me.",AG],["u2","I feel valued for the work I do.",AG],
  ["w6","I've been able to focus on my work.",FQ],["w7","I've felt lonely or left out at work.",FQ,1],
  ["b5","I take proper breaks during the day.",AG],["b6","I often work late nights or weekends.",AG,1],["b7","My deadlines and targets feel realistic.",AG],
- ["u3","I know what mental health support the company offers.",AG],["u4","I'd feel comfortable using that support if I needed it.",AG],["u5","My team has my back when things get tough.",AG]
+ ["u3","I know what mental health support the company offers.",AG],["u4","I'd feel comfortable using that support if I needed it.",AG],["u5","My team has my back when things get tough.",AG],
+ ["b8","I can plan personal things without work getting in the way.",AG],["b9","I feel guilty when I take leave.",AG,1],
+ ["w8","I've been getting at least 7 hours of sleep most nights.",FQ],["w9","I've been eating proper meals, not skipping them.",FQ],
+ ["u6","Someone thanked me for my work this month.",AG],["u7","My manager gives me useful feedback regularly.",AG],
+ ["u8","I have a friend at work I can talk to.",AG],["u9","I feel included in team decisions.",AG],
+ ["u10","I can see myself growing in this company.",AG],["u11","I know exactly what's expected of me in my role.",AG],
+ ["b10","My commute drains my energy.",AG,1],["b11","My workspace is comfortable.",AG]
 ];
 const WX=[["sun","Sunny","Feeling great"],["part","Partly cloudy","Good with a few dips"],["rain","Rainy","A heavy couple of weeks"],["storm","Stormy","Really struggling"]];
 const T=[["Social energy","e","Recharges alone","Recharges with people"],["Team warmth","a","Direct and challenging","Cooperative and helping"],["Planning","c","Wings it","Plans everything"],["Calm under pressure","s","Feels it strongly","Unflappable"],["Curiosity","o","Loves routine","Loves new ideas"]];
@@ -241,10 +261,10 @@ function render(dir){
   const dots=`<div class="dots" aria-label="Question ${Math.max(0,st.i)} of ${steps.length-2}">${steps.slice(1,-1).map((_,j)=>`<i class="${j+1<st.i?"d":j+1===st.i?"c":""}"></i>`).join("")}</div>`;
   const back=st.i>1?`<button class="btn ghost" id="back">Back</button>`:"";
   let h="";
-  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 8 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them.</p>`;}
+  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 12 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them.</p>`;}
   else if(s[0]==="p"){const q=P[+s.slice(1)];h=`${dots}<span class="tag">Your work personality</span><h2>${q[1]}</h2><div class="opts">${FUN.map((l,j)=>`<button data-a="${q[0]}" data-v="${j+1}" aria-pressed="${st.a[q[0]]===j+1}">${l}</button>`).join("")}</div><div class="row">${back}</div>`;}
   else if(s==="wx"){h=`${dots}<span class="tag">Team weather</span><h2>What's your weather been for the last two weeks?</h2><div class="wx">${WX.map(w=>`<button data-w="${w[0]}" aria-pressed="${st.wx===w[0]}">${wx(w[0])}<b>${w[1]}</b><small>${w[2]}</small></button>`).join("")}</div><div class="row">${back}</div>`;}
-  else if(s==="bi"){okie($("okie"),"smile","hop");h=`${dots}<span class="tag priv">Seen only by the organiser</span><h2>Quick battery check</h2><p class="say">Now 19 short questions on how you've been feeling. Only the organiser sees these, to understand how everyone is really doing and where help is needed. Colleagues never see them. Please be honest.</p><div class="row">${back}<button class="btn" id="go">Got it</button></div>`;}
+  else if(s==="bi"){okie($("okie"),"smile","hop");h=`${dots}<span class="tag priv">Seen only by the organiser</span><h2>Quick battery check</h2><p class="say">Now 31 short questions on how you've been feeling. Only the organiser sees these, to understand how everyone is really doing and where help is needed. Colleagues never see them. Please be honest.</p><div class="row">${back}<button class="btn" id="go">Got it</button></div>`;}
   else if(s[0]==="b"){const q=B[+s.slice(1)];h=`${dots}<span class="tag priv">Organiser only</span><h2>${q[1]}</h2><div class="opts">${q[2].map((l,j)=>`<button data-a="${q[0]}" data-v="${j+1}" aria-pressed="${st.a[q[0]]===j+1}">${l}</button>`).join("")}</div><div class="row">${back}</div>`;}
   else h=reveal();
   c.innerHTML=h;c.classList.remove("slide");void c.offsetWidth;if(dir)c.classList.add("slide");
@@ -321,7 +341,7 @@ $("qcard").addEventListener("click",async e=>{
   if(b.id==="again"){st={i:0,name:"",a:{},wx:null};me=null;saved=false;busy=false;render(1);sfx.whoosh();window.scrollTo({top:0,behavior:"smooth"});return;}
   if((b.dataset.a||b.dataset.w)&&busy)return;
   if(b.dataset.a||b.dataset.w)busy=true;
-  if(b.dataset.a){const v=+b.dataset.v,isB=b.dataset.a[0]!=="e"&&b.dataset.a[0]!=="a"&&b.dataset.a[0]!=="c"&&b.dataset.a[0]!=="s"&&b.dataset.a[0]!=="o";st.a[b.dataset.a]=v;b.setAttribute("aria-pressed","true");
+  if(b.dataset.a){const v=+b.dataset.v,isB=B.some(q=>q[0]===b.dataset.a);st.a[b.dataset.a]=v;b.setAttribute("aria-pressed","true");
     if(isB){okie($("okie"),"smile","hop");sfx.pop(2);say(pick(BR));setTimeout(next,420);return;}
     okie($("okie"),v>=4?"wow":v<=1?"sad":"smile",v>=4?"hop":"wiggle");sfx.pop(v);if(v===5){sfx.boing();burst(b,6);}if(v===1)sfx.err();
     say(pick(REACT[v]));setTimeout(next,700);return;}
