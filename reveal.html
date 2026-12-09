@@ -115,7 +115,7 @@ h2{font-size:clamp(30px,4.2vw,58px);line-height:1.05;margin:0 0 .5em;font-weight
   <button id="back">Back</button><button class="go" id="next">Next</button>
   <div id="dots"></div><span id="sample" hidden>SAMPLE DATA</span>
   <span class="sp"></span>
-  <button id="mute" aria-pressed="false">Sound on</button><button id="fs">Full screen</button><button id="load">Load data</button>
+  <button id="mute" aria-pressed="false" hidden>Sound on</button><button id="fs">Full screen</button><button id="load">Load data</button>
 </div>
 <div id="conf" aria-hidden="true"></div>
 <script>
@@ -161,7 +161,7 @@ function sample(){
 }
 
 // ---------- sound + confetti ----------
-let AC=null,muted=false;try{muted=localStorage.getItem("doingokay-mute")==="1";}catch(_){}
+let AC=null,muted=false;
 function ac(){if(muted)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}catch(_){return null;}}
 function tone(f,d,type,vol,slide,delay){const c=ac();if(!c)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02);}
 function noise(d,vol,delay){const c=ac();if(!c)return;const t=c.currentTime+(delay||0),n=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),g=c.createGain(),fl=c.createBiquadFilter();fl.type="bandpass";fl.frequency.value=900;s.buffer=n;g.gain.value=vol||.25;s.connect(fl).connect(g).connect(c.destination);s.start(t);}

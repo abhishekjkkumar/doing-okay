@@ -110,7 +110,7 @@ nav[hidden]{display:none}
 #mvwait{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;color:#eef0ff;font-weight:700}
 #mvwait svg{width:120px;animation:hop 1s ease-in-out infinite}
 #mvbar{position:absolute;left:0;top:0;height:6px;background:var(--sun);z-index:4;width:0}
-.mute{position:relative;z-index:60}
+.mute[hidden]{display:none!important}
 .mytag{margin:12px auto 0;display:inline-block;background:var(--sun);color:#1a1d3a;border-radius:16px;padding:10px 18px;animation:flip .8s .4s cubic-bezier(.2,1.4,.4,1) both}
 .mytag small{display:block;font-size:13px;color:#1a1d3a;opacity:.8}
 .mytag b{font-size:clamp(20px,4vw,26px);line-height:1.15}
@@ -148,7 +148,7 @@ nav[hidden]{display:none}
 <body>
 <header>
   <h1>Doing okay?</h1>
-  <button id="mute" class="mute" aria-pressed="false" aria-label="Sound on">
+  <button id="mute" class="mute" hidden aria-pressed="false" aria-label="Sound on">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path id="xmark" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"/></svg>
     <span>Sound on</span>
   </button>
@@ -325,7 +325,7 @@ function reveal(){
 function confetti(){const c=$("conf"),cols=["#ffc93c","#ff7a59","#6c7ce8","#3fb6a8","#ff8fb1"];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.6).toFixed(2)}s"></i>`).join("");setTimeout(()=>c.innerHTML="",3200);}
 // sounds, made in the browser (no files)
 let AC=null,muted=false;
-try{muted=localStorage.getItem("doingokay-mute")==="1";}catch(_){}
+try{localStorage.removeItem("doingokay-mute");}catch(_){}
 function ac(){if(muted)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}catch(_){return null;}}
 function tone(f,d,type,vol,slide,delay){const c=ac();if(!c)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02);}
 function noise(d,vol,delay){const c=ac();if(!c)return;const t=c.currentTime+(delay||0),n=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),g=c.createGain(),fl=c.createBiquadFilter();fl.type="bandpass";fl.frequency.value=900;s.buffer=n;g.gain.value=vol||.25;s.connect(fl).connect(g).connect(c.destination);s.start(t);}
