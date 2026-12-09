@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Doing okay? The big reveal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<script async src="https://www.youtube.com/iframe_api"></script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -74,6 +76,19 @@ h2{font-size:clamp(30px,4.2vw,58px);line-height:1.05;margin:0 0 .5em;font-weight
 .tg.on{opacity:1;transform:none}
 .tg b{display:block;font-size:clamp(16px,1.4vw,21px)}
 .tg span{color:var(--sun);font-weight:700;font-size:clamp(14px,1.15vw,18px);line-height:1.2}
+/* spotlight */
+#sp{position:fixed;inset:0 0 64px;z-index:15;background:#0b0c1d;overflow:hidden}
+#sp[hidden]{display:none}
+#spbox{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%) scale(1.18);opacity:0;transition:opacity .35s;pointer-events:none}
+#spbox.on{opacity:1}#spbox iframe{width:100%;height:100%;border:0;pointer-events:none}
+#spshield{position:absolute;inset:0;z-index:2}
+#spname{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:30px 5vw 26px;background:linear-gradient(transparent,#000d 40%);text-align:center}
+#spname b{display:block;font-size:clamp(34px,6vw,84px);line-height:1;font-weight:800;color:#fff;text-shadow:0 3px 12px #000}
+#spname span{display:inline-block;margin-top:10px;background:var(--sun);color:#1a1d3a;font-weight:800;border-radius:14px;padding:6px 16px;font-size:clamp(18px,2.4vw,32px)}
+#spcard{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#spcard svg{width:min(24vh,190px);animation:hop 1.2s ease-in-out infinite}
+#spcard p{color:var(--mut);font-size:clamp(18px,2vw,26px);margin:0}
+#spcount{position:absolute;top:14px;right:18px;z-index:4;color:#fff;font-weight:700;background:#0008;border-radius:999px;padding:4px 12px}
 #conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 #conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -106,6 +121,8 @@ h2{font-size:clamp(30px,4.2vw,58px);line-height:1.05;margin:0 0 .5em;font-weight
 <section class="slide" id="s-aw" hidden><h2>And the awards go to...</h2><div id="aw"></div><p class="sub" style="margin-top:2vh;font-size:16px">Press Next to open each card</p></section>
 <section class="slide" id="s-map" hidden><h2>The team map</h2><div id="map"></div></section>
 <section class="slide" id="s-wall" hidden><h2>Everyone's personal tag</h2><div id="wall"></div></section>
+<section class="slide" id="s-spot" hidden><svg class="okie" viewBox="0 0 150 150" id="okie3"></svg><h2>Meet the team!</h2><p class="sub">One by one, everyone gets their moment. Press Next.</p></section>
+<div id="sp" hidden><div id="spcard"><svg viewBox="0 0 150 150" id="spOkie"></svg><p>Next up...</p></div><div id="spbox"><div id="spplayer"></div></div><div id="spshield"></div><div id="spcount"></div><div id="spname"><b id="spn"></b><span id="spt"></span></div></div>
 <section class="slide" id="s-end" hidden>
   <svg class="okie" viewBox="0 0 150 150" id="okie2"></svg>
   <h1>That's a wrap!</h1>
@@ -124,7 +141,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const TYC={"The Party Starter":"#ff7a59","The Quiet Genius":"#6c7ce8","The Team Hugger":"#ff8fb1","The Straight Shooter":"#3fb6a8","The Spreadsheet Wizard":"#4d9de0","The Deadline Daredevil":"#e15554","The Zen Master":"#7bc47f","The Early Warning System":"#f2a541","The Idea Machine":"#a46ee0","The Reliable Rock":"#8d8f9c","The All-Rounder":"#ffc93c"};
 // award per fun answer: [emoji, title]
 const AW={e1:["🍱","Lunch crew captain"],e3:["🎤","First to unmute"],e5:["📅","Secretly loves meetings"],e6:["📰","Office news desk"],e7:["😂","Fluent in emoji"],e8:["📞","Would rather just call"],a3:["🎂","Chief cake bringer"],a4:["🍛","Biryani debate champion"],c1:["📝","List maker supreme"],c2:["⏰","Last-minute legend"],c3:["🗂️","Cleanest desktop"],c5:["🌐","Most tabs open"],c6:["📭","Inbox zero hero"],s4:["🏖️","Emails on holiday"],o1:["🚀","Early adopter"],o3:["🌶️","Food adventurer"],o5:["▶️","YouTube-certified expert"],o6:["🎓","Skill collector"],f1:["🤷","Meeting survivor"],f2:["🥪","Powered by lunch"],f3:["☕","Chai champion"],f4:["🪑","Guardian of the chair"],f5:["🖥️","Can you see my screen?"],f6:["📊","Excel escape artist"]};
-const SLIDES=["s-title","s-lb","s-aw","s-map","s-wall","s-end"];
+const SLIDES=["s-title","s-lb","s-aw","s-map","s-wall","s-spot","s-end"];
 let people=[],cur=-1,awOpen=0,timers=[];
 
 // ---------- parsing ----------
@@ -170,7 +187,7 @@ const sfx={pop:v=>tone(300+v*60,.12,"triangle",.18,520+v*90),whoosh:()=>noise(.1
 function confetti(){const c=$("conf"),cols=["#ffc93c","#ff7a59","#6c7ce8","#3fb6a8","#ff8fb1"];c.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.6).toFixed(2)}s"></i>`).join("");setTimeout(()=>c.innerHTML="",3200);}
 function blob(col,mood){const m=mood==="wow"?"M68 100 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0":"M58 96 Q75 114 92 96";
   return `<ellipse cx="75" cy="140" rx="46" ry="7" fill="#000" opacity=".2"/><path d="M75 22 C112 22 132 52 130 88 C128 122 104 136 75 136 C44 136 20 122 20 88 C20 50 40 22 75 22Z" fill="${col}"/><path d="M40 52 C48 36 62 30 74 30" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/><circle cx="58" cy="74" r="9" fill="#1a1d3a"/><circle cx="92" cy="74" r="9" fill="#1a1d3a"/><circle cx="61" cy="71" r="3" fill="#fff"/><circle cx="95" cy="71" r="3" fill="#fff"/><circle cx="44" cy="92" r="7" fill="#ff8fb1" opacity=".6"/><circle cx="106" cy="92" r="7" fill="#ff8fb1" opacity=".6"/><path d="${m}" stroke="#1a1d3a" stroke-width="5" stroke-linecap="round" fill="${mood==="wow"?"#1a1d3a":"none"}"/>`;}
-$("okie1").innerHTML=blob("#ffc93c","wow");$("okie2").innerHTML=blob("#ffc93c");
+$("okie1").innerHTML=blob("#ffc93c","wow");$("okie3").innerHTML=blob("#ffc93c","wow");$("okie2").innerHTML=blob("#ffc93c");
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 
 // ---------- slides ----------
@@ -193,8 +210,25 @@ function build(){
   $("wall").innerHTML=people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="tg" style="--c:${TYC[p.type]||"#ffc93c"}"><b>${esc(p.name)}</b><span>${esc(p.tag)}</span></div>`).join("");
   $("dots").innerHTML=SLIDES.map(()=>"<i></i>").join("");
 }
+// ---------- spotlight: a meme clip per person ----------
+const FUNCLIP={c5:"2Gh4cQC1U3g",f6:"pDQVUQDTTaM",f4:"zaWhPfXmRfY",a4:"3Z3s8iieWhw",f1:"uHlfKLszOEs",e1:"Iels-4pCC9U",c6:"7uatXMpIDLM",f3:"yElOHixMNt8",e3:"DSK8QYbSl10"};
+const LEN={"2Gh4cQC1U3g":6,"pDQVUQDTTaM":6,"zaWhPfXmRfY":6,"3Z3s8iieWhw":6,"uHlfKLszOEs":6,"Iels-4pCC9U":3,"7uatXMpIDLM":3,"yElOHixMNt8":6,"DSK8QYbSl10":6,"OPtg6hRPL4c":6,"dfrRKlNQzyg":5,"JC__DXydQ-o":6,"A6fcsYzCkzs":6,"50wT6x2aKBM":7,"IAF2E5cGYHs":5,"BcJtwh3evvo":6,"b9Mr-PYT70U":5,"vRZIVuSz8n4":6,"8_6DD4voAcc":8,"SEf5PEW4IUI":6};
+const TYCLIP={"The Party Starter":"OPtg6hRPL4c","The Quiet Genius":"dfrRKlNQzyg","The Team Hugger":"JC__DXydQ-o","The Straight Shooter":"3Z3s8iieWhw","The Spreadsheet Wizard":"A6fcsYzCkzs","The Deadline Daredevil":"2Gh4cQC1U3g","The Zen Master":"50wT6x2aKBM","The Early Warning System":"uHlfKLszOEs","The Idea Machine":"IAF2E5cGYHs","The Reliable Rock":"BcJtwh3evvo","The All-Rounder":"b9Mr-PYT70U"};
+const SPARE=["vRZIVuSz8n4","8_6DD4voAcc","SEf5PEW4IUI","b9Mr-PYT70U","OPtg6hRPL4c"];
+let order=[],spI=0,SP=null,spReady=false,spT=[],spWant=null,spLive=false;
+function planSpot(){order=people.slice().sort(()=>Math.random()-.5);let prev="";order.forEach((p,i)=>{const fav=Object.keys(FUNCLIP).filter(k=>p.fun[k]===5);const opts=[...fav.map(k=>FUNCLIP[k]),TYCLIP[p.type]||"b9Mr-PYT70U"];let c=opts.find(x=>x!==prev)||SPARE[i%SPARE.length];if(c===prev)c=SPARE[(i+1)%SPARE.length];p.clip=c;prev=c;});}
+window.onYouTubeIframeAPIReady=()=>{SP=new YT.Player("spplayer",{host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,rel:0,playsinline:1},
+  events:{onReady:()=>{spReady=true;if(spWant){const w=spWant;spWant=null;spPlay(w);}},onStateChange:e=>{if(!spLive)return;if(e.data===1){try{if(SP.isMuted()&&!muted)SP.unMute();}catch(_){}$("spbox").classList.add("on");}if(e.data===0)spEnd();},onError:()=>spEnd()}});};
+function spPlay(id){if(!spLive)return;if(!spReady){spWant=id;return;}try{muted?SP.mute():SP.unMute();SP.setVolume(100);SP.loadVideoById({videoId:id,endSeconds:LEN[id]||7});}catch(_){spEnd();}
+  spT.push(setTimeout(()=>{try{const ps=SP.getPlayerState();if(spLive&&(ps===-1||ps===2||ps===5))SP.playVideo();}catch(_){}},3000));
+  spT.push(setTimeout(()=>{if(spLive&&!$("spbox").classList.contains("on"))spEnd();},8000));
+  spT.push(setTimeout(spEnd,((LEN[id]||7)+8)*1000));}
+function spEnd(){if(!spLive)return;spLive=false;spT.forEach(clearTimeout);spT=[];try{SP&&SP.stopVideo();}catch(_){}$("spbox").classList.remove("on");$("spcard").querySelector("p").textContent="";sfx.fanfare();confetti();}
+function spot(i){const p=order[i];spT.forEach(clearTimeout);spT=[];$("sp").hidden=false;$("spbox").classList.remove("on");$("spOkie").innerHTML=blob(TYC[p.type]||"#ffc93c","wow");$("spcard").querySelector("p").textContent="Next up...";
+  $("spn").textContent=p.name;$("spt").textContent=p.tag;$("spcount").textContent=(i+1)+" of "+order.length;sfx.drum();spLive=true;spT.push(setTimeout(()=>spPlay(p.clip),900));}
+function spClose(){spLive=false;spT.forEach(clearTimeout);spT=[];try{SP&&SP.stopVideo();}catch(_){}$("sp").hidden=true;}
 function show(i){
-  timers.forEach(clearTimeout);timers=[];
+  timers.forEach(clearTimeout);timers=[];spClose();
   cur=Math.max(0,Math.min(SLIDES.length-1,i));
   document.querySelectorAll(".slide").forEach(s=>s.hidden=s.id!==SLIDES[cur]);
   [...$("dots").children].forEach((d,j)=>d.classList.toggle("on",j===cur));
@@ -205,13 +239,15 @@ function show(i){
   if(id==="s-aw"){awOpen=0;document.querySelectorAll(".ac").forEach(a=>a.classList.remove("open"));}
   if(id==="s-map"){document.querySelectorAll(".pt").forEach((p,k)=>{p.classList.remove("on");later(()=>{p.classList.add("on");if(k%3===0)sfx.pop(k%6);},400+k*90);});}
   if(id==="s-wall"){const w=$("wall");w.scrollTop=0;document.querySelectorAll(".tg").forEach((t,k)=>{t.classList.remove("on");later(()=>{t.classList.add("on");sfx.pop(k%6);if(t.offsetTop>w.scrollTop+w.clientHeight-40)w.scrollTo({top:t.offsetTop-w.clientHeight/2,behavior:"smooth"});},400+k*260);});}
+  if(id==="s-spot"){spI=0;}
   if(id==="s-end"){sfx.fanfare();confetti();later(confetti,1600);}
 }
 function next(){
   if(SLIDES[cur]==="s-aw"){const cards=document.querySelectorAll(".ac");if(awOpen<cards.length){const c=cards[awOpen++];sfx.drum();later(()=>{c.classList.add("open");sfx.fanfare();confetti();},1000);return;}}
+  if(SLIDES[cur]==="s-spot"){if(spLive){spEnd();return;}if(spI<order.length){spot(spI++);return;}}
   if(cur<SLIDES.length-1)show(cur+1);
 }
-function begin(list,isSample){people=list;$("sample").hidden=!isSample;$("bar").hidden=false;build();show(0);}
+function begin(list,isSample){people=list;$("sample").hidden=!isSample;$("bar").hidden=false;build();planSpot();show(0);}
 $("start").onclick=()=>{try{begin(load($("paste").value),false);$("paste").value="";$("err").textContent="";}catch(e){$("err").textContent=String(e);}};
 $("demo").onclick=()=>begin(sample(),true);
 $("next").onclick=next;$("back").onclick=()=>show(cur-1);

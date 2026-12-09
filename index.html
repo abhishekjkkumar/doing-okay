@@ -287,7 +287,7 @@ function render(dir){
   const dots=`<div class="dots" aria-label="Question ${Math.max(0,st.i)} of ${steps.length-2}">${steps.slice(1,-1).map((_,j)=>`<i class="${j+1<st.i?"d":j+1===st.i?"c":""}"></i>`).join("")}</div>`;
   const back=st.i>1?`<button class="btn ghost" id="back">Back</button>`:"";
   let h="";
-  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 15 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them.</p>`;}
+  if(s==="intro"){okie($("okie"),"smile","hop");h=`<span class="tag">Team quiz · about 18 minutes</span><h2>Hi! I'm Okie. Let's find your work personality.</h2><p class="say">Answer fast, go with your gut. At the end you get your own work personality type.</p><label for="nm">Your full name</label><input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(st.name)}"><p class="note" id="nmMsg" style="color:var(--coral);margin:6px 0 0"></p><div class="row"><button class="btn" id="go">Let's go</button></div><p class="note" style="margin-top:14px">Your answers, including the wellbeing questions, are saved and seen only by the organiser. Colleagues don't see them.</p>`;}
   else if(s[0]==="p"){const q=P[+s.slice(1)];h=`${dots}<span class="tag">Your work personality</span><h2>${q[1]}</h2><div class="opts">${FUN.map((l,j)=>`<button data-a="${q[0]}" data-v="${j+1}" aria-pressed="${st.a[q[0]]===j+1}">${l}</button>`).join("")}</div><div class="row">${back}</div>`;}
   else if(s==="wx"){h=`${dots}<span class="tag">Team weather</span><h2>What's your weather been for the last two weeks?</h2><div class="wx">${WX.map(w=>`<button data-w="${w[0]}" aria-pressed="${st.wx===w[0]}">${wx(w[0])}<b>${w[1]}</b><small>${w[2]}</small></button>`).join("")}</div><div class="row">${back}</div>`;}
   else if(s==="bi"){okie($("okie"),"smile","hop");h=`${dots}<span class="tag priv">Seen only by the organiser</span><h2>Quick battery check</h2><p class="say">Now 31 short questions on how you've been feeling. Only the organiser sees these, to understand how everyone is really doing and where help is needed. Colleagues never see them. Please be honest.</p><div class="row">${back}<button class="btn" id="go">Got it</button></div>`;}
@@ -374,7 +374,12 @@ const POOL={
   2:[["XcyYgDGEiXA","Nahi, main nahi maanta!",6],["1kWDSW4Oqt4","Not really, boss",7],["WgbZnZ7nnWM","Nahi ji!",7],["d79TK6kFlus","Hmm, not quite you",7],["kiElVctmHlU","Not really!",7]],
   1:[["f9Kery1EyhU","Nope. Doesn't like it!",11,4],["005qUoKHPdc","Bilkul nahi!",3],["k3ARxFD1bR4","Nope. Bilkul nahi.",5],["2Gh4cQC1U3g","Utha le re baba!",6]]
 };
-const SPECIAL={sun:["hWlhUPqdh5I","Sunny! All is well!",7],part:["JlVw7-joXVE","A few dips, but we keep going!",6],bi:["9RG5iV5lTO8","Picture abhi baaki hai, mere dost!",5],rev:["_jnymGuo56E","Mogambo khush hua!",8]};
+// wellbeing: happy clips for good answers, kind ones for tough answers (never jokes about feelings)
+const WB={good:[["SEf5PEW4IUI","Shabaash! Bahut badhiya!",6],["099-5w9mQOs","Itni khushi! Love to hear it.",7],["50wT6x2aKBM","That's great to hear!",7],["vRZIVuSz8n4","Nice! Keep it up.",6],["8_6DD4voAcc","That deserves a dance!",8],["-cMlHJ_u5Go","Happy to hear it!",7]],
+  ok:[["VjTRDR_t5tA","Chalo, theek hai. Thanks for sharing.",6],["JlVw7-joXVE","Some days up, some down. We keep going.",6]],
+  tough:[["JC__DXydQ-o","Tension nahi lene ka. We've got you.",6],["hWlhUPqdh5I","It's okay. All is well, and you're not alone.",7]]};
+const wbBag={};function wbClip(g){const k=g>=4?"good":g===3?"ok":"tough";if(!wbBag[k]||!wbBag[k].length)wbBag[k]=WB[k].slice().sort(()=>Math.random()-.5);return wbBag[k].pop();}
+const SPECIAL={sun:["hWlhUPqdh5I","Sunny! All is well!",7],part:["JlVw7-joXVE","A few dips, but we keep going!",6],rain:["hWlhUPqdh5I","Rainy days pass. All is well, we're here.",7],storm:["JC__DXydQ-o","Tension nahi lene ka. We've got you.",6],bi:["9RG5iV5lTO8","Picture abhi baaki hai, mere dost!",5],rev:["_jnymGuo56E","Mogambo khush hua!",8]};
 const bag={};let lastClip="";
 function pickClip(v){const k=String(v);if(!bag[k]||!bag[k].length)bag[k]=POOL[v].slice().sort(()=>Math.random()-.5);let c=bag[k].pop();if(c[0]===lastClip&&bag[k].length)c=bag[k].pop();return c;}
 let YP=null,ypReady=false,ypFail=false,mvDone=null,mvT=[],mvQueue=null;
@@ -413,12 +418,12 @@ $("qcard").addEventListener("click",async e=>{
   if((b.dataset.a||b.dataset.w)&&busy)return;
   if(b.dataset.a||b.dataset.w)busy=true;
   if(b.dataset.a){const v=+b.dataset.v,isB=B.some(q=>q[0]===b.dataset.a);st.a[b.dataset.a]=v;b.setAttribute("aria-pressed","true");
-    if(isB){okie($("okie"),"smile","hop");sfx.pop(2);say(pick(BR));setTimeout(next,420);return;}
+    if(isB){okie($("okie"),"smile","hop");sfx.pop(2);say(pick(BR));const q=B.find(x=>x[0]===b.dataset.a),g=q[3]?6-v:v;setTimeout(()=>playClip(wbClip(g),next),450);return;}
     okie($("okie"),v>=4?"wow":v<=1?"sad":"smile",v>=4?"hop":"wiggle");sfx.pop(v);if(v===5){sfx.boing();burst(b,6);}if(v===1)sfx.err();
     say(pick(REACT[v]));setTimeout(()=>playClip(clipFor(b.dataset.a,v),next),650);return;}
   if(b.dataset.w){const w=b.dataset.w;st.wx=w;b.setAttribute("aria-pressed","true");okie($("okie"),w==="sun"?"wow":w==="part"?"smile":"sad","hop");say(WXR[w]);
     if(w==="sun"){sfx.sun();burst(b,5);}else if(w==="part")sfx.pop(3);else if(w==="rain")sfx.rain();else{sfx.thunder();$("qcard").classList.add("shake");setTimeout(()=>$("qcard").classList.remove("shake"),800);}
-    setTimeout(()=>SPECIAL[w]?playClip(SPECIAL[w],next):next(),900);}
+    setTimeout(()=>playClip(SPECIAL[w],next),900);}
 });
 $("qcard").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="nm")$("go").click();});
 const FORM="https://docs.google.com/forms/d/e/1FAIpQLSd4d2lDjHbMB03r1mYzVrZo7RwqpVf0Gct7tb6NiXdZpU5tKw/formResponse";
