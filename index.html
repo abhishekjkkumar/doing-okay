@@ -355,33 +355,68 @@ const SHAPES=['<path d="M17 30C5 21 2 14 6 8c3-4 9-4 11 1 2-5 8-5 11-1 4 6 1 13-
 function burst(el,n){const r=el.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 34 34");s.setAttribute("class","pop");s.innerHTML=pick(SHAPES);s.style.left=(r.left+Math.random()*r.width-17)+"px";s.style.top=(r.top+Math.random()*r.height*.6-10)+"px";s.style.animationDelay=(i*.06)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),1300);}}
 
 // ---------- meme clips: full screen after each answer, then the next question ----------
-// [YouTube id, caption, seconds to play]
-const CLIP={
-  c5:["2Gh4cQC1U3g","47 tabs open? Utha le re baba!",6],
-  f6:["pDQVUQDTTaM","Excel? Ha ha ha!",6],
-  f4:["zaWhPfXmRfY","Jaldi wahan se hato! That's MY chair.",6],
-  a4:["3Z3s8iieWhw","Biryani debate: jhukega nahi!",6],
-  f1:["uHlfKLszOEs","Why am I in this meeting?",6],
-  e1:["Iels-4pCC9U","Lunch crew roll call: kitne aadmi the?",3],
-  c6:["7uatXMpIDLM","Inbox zero? Smart hai!",3],
-  f3:["yElOHixMNt8","3 chais before noon? Oh my god!",6],
-  e3:["DSK8QYbSl10","Anna banda! First to unmute.",6]
+// clip library: id -> seconds to play (and optional start second)
+const LIB={"b9Mr-PYT70U":5,"yElOHixMNt8":6,"OPtg6hRPL4c":6,"A6fcsYzCkzs":6,"IAF2E5cGYHs":5,"dfrRKlNQzyg":5,"BcJtwh3evvo":6,"qk2KCk1lIDQ":5,"JmrSrSHRqFg":6,"cbfG4fVhWUQ":8,"W_1q44QaO18":8,"6GKXx7IWZfM":8,"lJ33cwKvZ7w":8,"39AqXefPOyE":5,"ciq_0RDAk7Q":7,"2-Cv7KpLgf4":5,"TolcjV3c1uk":9,"-kz1-SPvjsQ":8,"mblR6DiT3pw":5,"tMsapQd9yks":6,"sTAUCJAahB0":6,"8_6DD4voAcc":8,"50wT6x2aKBM":7,"vRZIVuSz8n4":6,"SEf5PEW4IUI":6,"099-5w9mQOs":7,"-cMlHJ_u5Go":7,"g8a_5XSDd9U":7,"PZKhZFcY3MM":8,"6xJqRNQePDo":8,"rX3gukVp-20":4,
+  "uHlfKLszOEs":6,"aVm5J0iutgA":5,"g731fG55QJQ":7,"86jQ-BflLXE":7,"eZG9SUY0ReA":6,"VjTRDR_t5tA":6,"BB-VNwBqcXs":6,"NTa9JEl5Hv8":5,"gti0L0NYmqo":5,
+  "XcyYgDGEiXA":6,"1kWDSW4Oqt4":7,"WgbZnZ7nnWM":7,"d79TK6kFlus":7,"kiElVctmHlU":7,"f9Kery1EyhU":[11,4],"005qUoKHPdc":3,"k3ARxFD1bR4":5,"2Gh4cQC1U3g":6,"WeHfr0BQ-gk":6,"iCGvVCsJ19Q":5,"SWD6sXQKcwk":5,"3Z3s8iieWhw":6,
+  "JC__DXydQ-o":6,"hWlhUPqdh5I":7,"JlVw7-joXVE":6,"9RG5iV5lTO8":5,"_jnymGuo56E":8,"DSK8QYbSl10":6,"zaWhPfXmRfY":6,"7uatXMpIDLM":3,"Iels-4pCC9U":3,"pDQVUQDTTaM":6};
+// per question: [agree clips, disagree clips] as [id, caption]
+const QC={
+ e1:[[["Iels-4pCC9U","Kitne aadmi the? Twelve! Lunch is ON."],["cbfG4fVhWUQ","Team lunch? Already dancing there!"]],[["SWD6sXQKcwk","Itna sannata kyun hai? Peaceful solo lunch."]]],
+ e2:[[["6GKXx7IWZfM","Meeting cancelled? Time to celebrate!"]],[["8_6DD4voAcc","Meetings? Bring them on!"]]],
+ a1:[[["PZKhZFcY3MM","Bas kar, rulayega kya! Such a helper."]],[["VjTRDR_t5tA","Chalo, theek hai... after my chai."]]],
+ a2:[[["uHlfKLszOEs","Why do they think like that?!"]],[["A6fcsYzCkzs","Kya baat hai! So understanding."]]],
+ c1:[[["JmrSrSHRqFg","A list of lists. Respect."]],[["86jQ-BflLXE","List? What list?"]]],
+ c2:[[["NTa9JEl5Hv8","11:58 pm and still going!"]],[["qk2KCk1lIDQ","Deadline means deadline. Baat toh sahi hai!"]]],
+ s1:[[["gti0L0NYmqo","Control, Uday, control. Calm as ever."]],[["iCGvVCsJ19Q","Friday 6 pm changes? Subah subah yehi dekhna tha?"]]],
+ s2:[[["BB-VNwBqcXs","Kuch toh gadbad hai... in that email!"]],[["dfrRKlNQzyg","Sent it. Forgot it. Boss mode."]]],
+ o1:[[["tMsapQd9yks","New idea? 25 din mein paisa double!"]],[["d79TK6kFlus","New tool again? Not convinced."]]],
+ o2:[[["k3ARxFD1bR4","Don't touch it. Bilkul chup."]],[["IAF2E5cGYHs","Improve everything! Full confidence."]]],
+ e3:[[["DSK8QYbSl10","Anna banda! First to unmute."]],[["SWD6sXQKcwk","Itna sannata kyun hai? Still on mute."]]],
+ a3:[[["8_6DD4voAcc","Birthday? Cake? Party time!"]],[["uHlfKLszOEs","Wait... whose birthday was it?"]]],
+ c3:[[["7uatXMpIDLM","Clean desktop? Smart hai!"]],[["2Gh4cQC1U3g","That desktop... utha le re baba!"]]],
+ s3:[[["dfrRKlNQzyg","'Quick call?' Picks up like a boss."]],[["NTa9JEl5Hv8","'Quick call?' ...panic!"]]],
+ o3:[[["W_1q44QaO18","Weird new food? Jackpot!"]],[["XcyYgDGEiXA","New food? Nahi, main nahi maanta!"]]],
+ e4:[[["SWD6sXQKcwk","After the party: itna sannata, please."]],[["6GKXx7IWZfM","After the party? Another party!"]]],
+ a4:[[["3Z3s8iieWhw","Biryani debate: jhukega nahi!"]],[["rX3gukVp-20","Any biryani is good biryani."]]],
+ c4:[[["BB-VNwBqcXs","Kuch toh gadbad hai... that old task!"]],[["SEf5PEW4IUI","Nothing pending? Shabaash!"]]],
+ s4:[[["W_1q44QaO18","On holiday, still on the phone..."]],[["vRZIVuSz8n4","Holiday means holiday!"]]],
+ o4:[[["g731fG55QJQ","Old template? Main kya kar sakta hoon."]],[["OPtg6hRPL4c","New design? How's the josh? HIGH!"]]],
+ c5:[[["2Gh4cQC1U3g","47 tabs open? Utha le re baba!"]],[["7uatXMpIDLM","Just 3 tabs? Smart hai!"]]],
+ e5:[[["IAF2E5cGYHs","Secretly loves meetings. Respect."]],[["WgbZnZ7nnWM","Another meeting? Nahi ji!"]]],
+ f2:[[["g8a_5XSDd9U","Good lunch = good mood!"]],[["VjTRDR_t5tA","Lunch is lunch. Chalo, theek hai."]]],
+ e6:[[["BB-VNwBqcXs","Kuch toh gadbad hai... and you already know!"]],[["aVm5J0iutgA","Gossip? First time hearing it."]]],
+ f5:[[["eZG9SUY0ReA","Can you see my screen? ...Can you?"]],[["qk2KCk1lIDQ","Screen shared perfectly. Baat toh sahi hai!"]]],
+ e7:[[["-cMlHJ_u5Go","Emoji in every message!"]],[["aVm5J0iutgA","Emojis? Very serious person."]]],
+ o5:[[["yElOHixMNt8","Fixed it with a YouTube video? Oh my god!"]],[["dfrRKlNQzyg","No tutorial needed. Boss."]]],
+ c6:[[["7uatXMpIDLM","Reply in 5 minutes? Smart hai!"]],[["86jQ-BflLXE","Email? I'll reply... someday."]]],
+ f1:[[["uHlfKLszOEs","Why am I in this meeting?"]],[["A6fcsYzCkzs","Always know why. Kya baat hai!"]]],
+ f3:[[["yElOHixMNt8","3 chais before noon? Oh my god!"],["g8a_5XSDd9U","Chai number 4 loading..."]],[["kiElVctmHlU","Chai? Not me!"]]],
+ f4:[[["zaWhPfXmRfY","Jaldi wahan se hato! That's MY chair."]],[["rX3gukVp-20","Any chair works. So chill."]]],
+ f6:[[["pDQVUQDTTaM","Excel? Ha ha ha!"]],[["sTAUCJAahB0","Excel master? Paisa hi paisa hoga!"]]],
+ e8:[[["W_1q44QaO18","Why type when you can call?"]],[["k3ARxFD1bR4","Calls? Bilkul chup. Text me."]]],
+ o6:[[["OPtg6hRPL4c","New skill this year? How's the josh? HIGH!"]],[["VjTRDR_t5tA","New skill? Chalo, next year."]]]
 };
-const POOL={
-  5:[["b9Mr-PYT70U","That's SO you!",5],["yElOHixMNt8","Oh my god, that's SO you!",6],["OPtg6hRPL4c","How's the josh? HIGH!",6],["A6fcsYzCkzs","Kya baat hai!",6],["IAF2E5cGYHs","Full confidence!",5],["dfrRKlNQzyg","Boss mode: ON",5],["BcJtwh3evvo","Proud of it!",6]],
-  4:[["qk2KCk1lIDQ","Baat toh sahi hai!",5],["JWe4eSIdBf0","Kya baat hai, sir!",6],["JmrSrSHRqFg","Yep, that's right!",6],["W7IyB_Fe11s","Nice one!",6]],
-  3:[["uHlfKLszOEs","Hmm... depends on the day",6],["aVm5J0iutgA","Sometimes...",5],["g731fG55QJQ","Sometimes yes, sometimes no",7],["86jQ-BflLXE","It's complicated",7]],
-  2:[["XcyYgDGEiXA","Nahi, main nahi maanta!",6],["1kWDSW4Oqt4","Not really, boss",7],["WgbZnZ7nnWM","Nahi ji!",7],["d79TK6kFlus","Hmm, not quite you",7],["kiElVctmHlU","Not really!",7]],
-  1:[["f9Kery1EyhU","Nope. Doesn't like it!",11,4],["005qUoKHPdc","Bilkul nahi!",3],["k3ARxFD1bR4","Nope. Bilkul nahi.",5],["2Gh4cQC1U3g","Utha le re baba!",6]]
-};
+const POOL={5:[["b9Mr-PYT70U","That's SO you!"],["OPtg6hRPL4c","How's the josh? HIGH!"],["IAF2E5cGYHs","Full confidence!"],["BcJtwh3evvo","Proud of it!"],["50wT6x2aKBM","That's the spirit!"],["cbfG4fVhWUQ","That's SO you!"],["lJ33cwKvZ7w","Totally you!"],["W_1q44QaO18","Yes yes YES!"],["yElOHixMNt8","Oh my god, so you!"],["ciq_0RDAk7Q","Ha! So you!"],["-kz1-SPvjsQ","Wow wow!"],["TolcjV3c1uk","Love it!"]],
+  4:[["qk2KCk1lIDQ","Baat toh sahi hai!"],["A6fcsYzCkzs","Kya baat hai!"],["JmrSrSHRqFg","Yep, that's right!"],["vRZIVuSz8n4","Yep!"],["sTAUCJAahB0","Nice one!"],["tMsapQd9yks","Good choice!"],["mblR6DiT3pw","Mast plan hai!"],["39AqXefPOyE","Proud of it!"]],
+  3:[["uHlfKLszOEs","Hmm... depends on the day"],["aVm5J0iutgA","Sometimes..."],["g731fG55QJQ","Sometimes yes, sometimes no"],["86jQ-BflLXE","It's complicated"],["eZG9SUY0ReA","Let me think about it..."],["VjTRDR_t5tA","Chalo, theek hai"],["NTa9JEl5Hv8","Hmm!"]],
+  2:[["XcyYgDGEiXA","Nahi, main nahi maanta!"],["WgbZnZ7nnWM","Nahi ji!"],["d79TK6kFlus","Hmm, not quite you"],["kiElVctmHlU","Not really!"],["1kWDSW4Oqt4","Not really, boss"],["iCGvVCsJ19Q","Not really..."]],
+  1:[["f9Kery1EyhU","Nope. Doesn't like it!"],["005qUoKHPdc","Bilkul nahi!"],["k3ARxFD1bR4","Nope. Bilkul nahi."],["2Gh4cQC1U3g","Utha le re baba!"],["WeHfr0BQ-gk","Nope, not this!"],["3Z3s8iieWhw","Jhukega nahi!"]]};
 // wellbeing: happy clips for good answers, kind ones for tough answers (never jokes about feelings)
-const WB={good:[["SEf5PEW4IUI","Shabaash! Bahut badhiya!",6],["099-5w9mQOs","Itni khushi! Love to hear it.",7],["50wT6x2aKBM","That's great to hear!",7],["vRZIVuSz8n4","Nice! Keep it up.",6],["8_6DD4voAcc","That deserves a dance!",8],["-cMlHJ_u5Go","Happy to hear it!",7]],
-  ok:[["VjTRDR_t5tA","Chalo, theek hai. Thanks for sharing.",6],["JlVw7-joXVE","Some days up, some down. We keep going.",6]],
-  tough:[["JC__DXydQ-o","Tension nahi lene ka. We've got you.",6],["hWlhUPqdh5I","It's okay. All is well, and you're not alone.",7]]};
-const wbBag={};function wbClip(g){const k=g>=4?"good":g===3?"ok":"tough";if(!wbBag[k]||!wbBag[k].length)wbBag[k]=WB[k].slice().sort(()=>Math.random()-.5);return wbBag[k].pop();}
-const SPECIAL={sun:["hWlhUPqdh5I","Sunny! All is well!",7],part:["JlVw7-joXVE","A few dips, but we keep going!",6],rain:["hWlhUPqdh5I","Rainy days pass. All is well, we're here.",7],storm:["JC__DXydQ-o","Tension nahi lene ka. We've got you.",6],bi:["9RG5iV5lTO8","Picture abhi baaki hai, mere dost!",5],rev:["_jnymGuo56E","Mogambo khush hua!",8]};
-const bag={};let lastClip="";
-function pickClip(v){const k=String(v);if(!bag[k]||!bag[k].length)bag[k]=POOL[v].slice().sort(()=>Math.random()-.5);let c=bag[k].pop();if(c[0]===lastClip&&bag[k].length)c=bag[k].pop();return c;}
+const WB={good:[["SEf5PEW4IUI","Shabaash! Bahut badhiya!"],["099-5w9mQOs","Itni khushi! Love to hear it."],["50wT6x2aKBM","That's great to hear!"],["vRZIVuSz8n4","Nice! Keep it up."],["8_6DD4voAcc","That deserves a dance!"],["-cMlHJ_u5Go","Happy to hear it!"],["cbfG4fVhWUQ","Love that!"],["6GKXx7IWZfM","That's a win!"],["W_1q44QaO18","Wonderful!"],["lJ33cwKvZ7w","Keep it going!"],["BcJtwh3evvo","So good to hear!"],["A6fcsYzCkzs","Kya baat hai!"],["b9Mr-PYT70U","That's the way!"],["OPtg6hRPL4c","How's the josh? High!"],["39AqXefPOyE","Proud of you!"],["ciq_0RDAk7Q","Ha! Love that!"],["2-Cv7KpLgf4","That made us smile!"],["TolcjV3c1uk","From tension to happy!"],["-kz1-SPvjsQ","Wow wow!"]],
+  ok:[["VjTRDR_t5tA","Chalo, theek hai. Thanks for sharing."],["JlVw7-joXVE","Some days up, some down. We keep going."],["rX3gukVp-20","Thanks for being honest."],["eZG9SUY0ReA","Okay, noted. Thank you."]],
+  tough:[["JC__DXydQ-o","Tension nahi lene ka. We've got you."],["hWlhUPqdh5I","It's okay. All is well, and you're not alone."],["PZKhZFcY3MM","Sending a big jhappi. We're here."],["6xJqRNQePDo","Thank you for telling us. It matters."],["rX3gukVp-20","Thank you for being honest. We're with you."],["JlVw7-joXVE","Tough days pass. We keep going together."]]};
+const WBQ={u6:["6xJqRNQePDo","Someone said thank you? Love that!"],u8:["PZKhZFcY3MM","A friend at work? That's gold."],u5:["cbfG4fVhWUQ","A team with your back? Love it!"],u10:["OPtg6hRPL4c","Growing here? How's the josh? High!"],u11:["qk2KCk1lIDQ","Clear role? Baat toh sahi hai!"]};
+const SPECIAL={sun:["hWlhUPqdh5I","Sunny! All is well!"],part:["JlVw7-joXVE","A few dips, but we keep going!"],rain:["hWlhUPqdh5I","Rainy days pass. All is well, we're here."],storm:["JC__DXydQ-o","Tension nahi lene ka. We've got you."],bi:["9RG5iV5lTO8","Picture abhi baaki hai, mere dost!"],rev:["_jnymGuo56E","Mogambo khush hua!"]};
+let used=new Set(),lastClip="";
+const mk=c=>{const L=LIB[c[0]],a=Array.isArray(L)?L:[L||6,0];return [c[0],c[1],a[0],a[1]];};
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+// first unused clip from the lists in order; if all used, the least recent repeat from the first list
+let nPlay=0;const when={};
+function choose(...lists){for(const l of lists){const f=shuf(l||[]).find(c=>!used.has(c[0])&&c[0]!==lastClip);if(f){used.add(f[0]);when[f[0]]=++nPlay;return mk(f);}}const all=lists.flat().filter(c=>c&&c[0]!==lastClip).sort((a,b)=>(when[a[0]]||0)-(when[b[0]]||0));const f=all[0]||lists.flat()[0];if(f)when[f[0]]=++nPlay;return f?mk(f):null;}
+const QA=Object.values(QC).flatMap(q=>q[0]),QD=Object.values(QC).flatMap(q=>q[1]);
+function clipFor(id,v){const q=QC[id];if(v>=4)return choose(q&&q[0],POOL[v],POOL[v===5?4:5],WB.good,POOL[3]);if(v<=2)return choose(q&&q[1],POOL[v],POOL[v===1?2:1],QD,POOL[3]);return choose(POOL[3],POOL[4],POOL[2],QA,QD);}
+function wbClip(id,g){if(g>=4)return choose(WBQ[id]?[WBQ[id]]:[],WB.good,POOL[5],POOL[4],QA);if(g===3)return choose(WB.ok,POOL[3],POOL[4]);return choose(WB.tough,WB.ok);}
 let YP=null,ypReady=false,ypFail=false,mvDone=null,mvT=[],mvQueue=null;
 window.onYouTubeIframeAPIReady=()=>{try{YP=new YT.Player("mvplayer",{host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,rel:0,playsinline:1,cc_load_policy:0},
   events:{onReady:()=>{ypReady=true;if(mvQueue){const q=mvQueue;mvQueue=null;startClip(q);}},onStateChange:mvState,onError:()=>mvFinish()}});}catch(_){ypFail=true;}};
@@ -401,29 +436,28 @@ function startClip(c){if(!mvDone||!YP)return;mvSilent=false;try{YP.unMute();YP.s
   mvT.push(setTimeout(()=>{try{const ps=YP.getPlayerState();if(mvDone&&(ps===-1||ps===2||ps===5)){YP.unMute();YP.playVideo();}}catch(_){}},3000));
   mvT.push(setTimeout(()=>{try{const ps=YP.getPlayerState();if(mvDone&&(ps===-1||ps===2||ps===5)){mvSilent=true;YP.mute();YP.playVideo();}}catch(_){}},5500)); /* phone blocked sound: play silently rather than not at all */}catch(_){mvFinish();}}
 function mvFinish(){if(!mvDone)return;const d=mvDone;mvDone=null;mvQueue=null;mvT.forEach(clearTimeout);mvT=[];try{YP&&YP.stopVideo();}catch(_){}lastClip=mvCur?mvCur[0]:"";$("mv").hidden=true;$("mvbox").classList.remove("on");d();}
-function clipFor(id,v){return (v>=4&&CLIP[id])||pickClip(v);}
 let busy=false;
 function next(){
   busy=false;const to=Math.min(steps.length-1,st.i+1);
-  if(steps[to]==="rev"){const d=$("drum");okie($("drumOkie"),"wow");d.hidden=false;sfx.drum();setTimeout(()=>{d.hidden=true;st.i=to;render(1);sfx.fanfare();say("Ta-daaa!");setTimeout(()=>playClip(SPECIAL.rev,()=>{}),1400);},2200);return;}
+  if(steps[to]==="rev"){const d=$("drum");okie($("drumOkie"),"wow");d.hidden=false;sfx.drum();setTimeout(()=>{d.hidden=true;st.i=to;render(1);sfx.fanfare();say("Ta-daaa!");setTimeout(()=>playClip(mk(SPECIAL.rev),()=>{}),1400);},2200);return;}
   st.i=to;render(1);sfx.whoosh();
-  if(steps[to]==="bi")setTimeout(()=>playClip(SPECIAL.bi,()=>{}),400);
+  if(steps[to]==="bi")setTimeout(()=>playClip(mk(SPECIAL.bi),()=>{}),400);
 }
 $("qcard").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="go"){if(st.i===0){const n=$("nm").value.trim().replace(/\s+/g," ");if(n.length<3||!/[\p{L}]/u.test(n)){$("nmMsg").textContent="Please enter your full name.";$("nm").focus();okie($("okie"),"sad","wiggle");return;}if(!n.includes(" ")&&!$("nm").dataset.ok){$("nm").dataset.ok=1;$("nmMsg").textContent="Please add your last name too. If you only use one name, tap Let's go again.";okie($("okie"),"sad","wiggle");return;}st.name=n;}next();return;}
   if(b.id==="back"){busy=false;st.i--;render(1);return;}
   if(b.id==="retry"){save();return;}
-  if(b.id==="again"){st={i:0,name:"",a:{},wx:null};me=null;saved=false;busy=false;render(1);sfx.whoosh();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(b.id==="again"){used=new Set();st={i:0,name:"",a:{},wx:null};me=null;saved=false;busy=false;render(1);sfx.whoosh();window.scrollTo({top:0,behavior:"smooth"});return;}
   if((b.dataset.a||b.dataset.w)&&busy)return;
   if(b.dataset.a||b.dataset.w)busy=true;
   if(b.dataset.a){const v=+b.dataset.v,isB=B.some(q=>q[0]===b.dataset.a);st.a[b.dataset.a]=v;b.setAttribute("aria-pressed","true");
-    if(isB){okie($("okie"),"smile","hop");sfx.pop(2);say(pick(BR));const q=B.find(x=>x[0]===b.dataset.a),g=q[3]?6-v:v;setTimeout(()=>playClip(wbClip(g),next),450);return;}
+    if(isB){okie($("okie"),"smile","hop");sfx.pop(2);say(pick(BR));const q=B.find(x=>x[0]===b.dataset.a),g=q[3]?6-v:v;setTimeout(()=>playClip(wbClip(b.dataset.a,g),next),450);return;}
     okie($("okie"),v>=4?"wow":v<=1?"sad":"smile",v>=4?"hop":"wiggle");sfx.pop(v);if(v===5){sfx.boing();burst(b,6);}if(v===1)sfx.err();
     say(pick(REACT[v]));setTimeout(()=>playClip(clipFor(b.dataset.a,v),next),650);return;}
   if(b.dataset.w){const w=b.dataset.w;st.wx=w;b.setAttribute("aria-pressed","true");okie($("okie"),w==="sun"?"wow":w==="part"?"smile":"sad","hop");say(WXR[w]);
     if(w==="sun"){sfx.sun();burst(b,5);}else if(w==="part")sfx.pop(3);else if(w==="rain")sfx.rain();else{sfx.thunder();$("qcard").classList.add("shake");setTimeout(()=>$("qcard").classList.remove("shake"),800);}
-    setTimeout(()=>playClip(SPECIAL[w],next),900);}
+    setTimeout(()=>playClip(mk(SPECIAL[w]),next),900);}
 });
 $("qcard").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="nm")$("go").click();});
 const FORM="https://docs.google.com/forms/d/e/1FAIpQLSd4d2lDjHbMB03r1mYzVrZo7RwqpVf0Gct7tb6NiXdZpU5tKw/formResponse";
