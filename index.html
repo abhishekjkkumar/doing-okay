@@ -369,10 +369,10 @@ const CLIP={
 };
 const POOL={
   5:[["b9Mr-PYT70U","That's SO you!",5],["yElOHixMNt8","Oh my god, that's SO you!",6],["OPtg6hRPL4c","How's the josh? HIGH!",6],["A6fcsYzCkzs","Kya baat hai!",6],["IAF2E5cGYHs","Full confidence!",5],["dfrRKlNQzyg","Boss mode: ON",5],["BcJtwh3evvo","Proud of it!",6]],
-  4:[["A7sxwZ66BfE","Sahi baat hai!",3],["qk2KCk1lIDQ","Baat toh sahi hai!",5],["YyxocKaHLPE","Thumbs up!",6],["FUj1ySCmeDw","Kya baat hai!",3],["W7IyB_Fe11s","Nice one!",6]],
-  3:[["uHlfKLszOEs","Hmm... depends on the day",6],["lMYTTFK-Zf8","Main kya kar sakta hoon?",7],["NrNxyeiy98w","Kyun, kya hua?",4],["g731fG55QJQ","Sometimes yes, sometimes no",7],["86jQ-BflLXE","It's complicated",7]],
+  4:[["qk2KCk1lIDQ","Baat toh sahi hai!",5],["JWe4eSIdBf0","Kya baat hai, sir!",6],["JmrSrSHRqFg","Yep, that's right!",6],["W7IyB_Fe11s","Nice one!",6]],
+  3:[["uHlfKLszOEs","Hmm... depends on the day",6],["aVm5J0iutgA","Sometimes...",5],["g731fG55QJQ","Sometimes yes, sometimes no",7],["86jQ-BflLXE","It's complicated",7]],
   2:[["XcyYgDGEiXA","Nahi, main nahi maanta!",6],["1kWDSW4Oqt4","Not really, boss",7],["WgbZnZ7nnWM","Nahi ji!",7],["d79TK6kFlus","Hmm, not quite you",7],["kiElVctmHlU","Not really!",7]],
-  1:[["f9Kery1EyhU","Nope. Doesn't like it!",7],["005qUoKHPdc","Bilkul nahi!",3],["k3ARxFD1bR4","Nope. Bilkul nahi.",5],["VUGk2-XB1zg","Nope!",5],["2Gh4cQC1U3g","Utha le re baba!",6]]
+  1:[["f9Kery1EyhU","Nope. Doesn't like it!",11,4],["005qUoKHPdc","Bilkul nahi!",3],["k3ARxFD1bR4","Nope. Bilkul nahi.",5],["2Gh4cQC1U3g","Utha le re baba!",6]]
 };
 const SPECIAL={sun:["hWlhUPqdh5I","Sunny! All is well!",7],part:["JlVw7-joXVE","A few dips, but we keep going!",6],bi:["9RG5iV5lTO8","Picture abhi baaki hai, mere dost!",5],rev:["_jnymGuo56E","Mogambo khush hua!",8]};
 const bag={};let lastClip="";
@@ -382,7 +382,7 @@ window.onYouTubeIframeAPIReady=()=>{try{YP=new YT.Player("mvplayer",{host:"https
   events:{onReady:()=>{ypReady=true;if(mvQueue){const q=mvQueue;mvQueue=null;startClip(q);}},onStateChange:mvState,onError:()=>mvFinish()}});}catch(_){ypFail=true;}};
 setTimeout(()=>{if(!ypReady&&!window.YT)ypFail=true;},15000);
 function mvState(e){if(!mvDone)return;
-  if(e.data===1){$("mvbox").classList.add("on");$("mvwait").style.display="none";const bar=$("mvbar");const d=Math.max(1,(mvCur[2]||6)-(YP.getCurrentTime()||0));bar.style.transition="none";bar.style.width="0";void bar.offsetWidth;bar.style.transition=`width ${d}s linear`;bar.style.width="100%";}
+  if(e.data===1){$("mvbox").classList.add("on");$("mvwait").style.display="none";const bar=$("mvbar");const d=Math.max(1,(mvCur[2]||6)-Math.max(YP.getCurrentTime()||0,mvCur[3]||0));bar.style.transition="none";bar.style.width="0";void bar.offsetWidth;bar.style.transition=`width ${d}s linear`;bar.style.width="100%";}
   if(e.data===0)mvFinish();}
 let mvCur=null;
 function playClip(c,done){
@@ -392,8 +392,8 @@ function playClip(c,done){
   mvT.push(setTimeout(mvFinish,(c[2]+9)*1000)); // hard stop
   if(ypReady)startClip(c);else mvQueue=c;
 }
-function startClip(c){if(!mvDone||!YP)return;try{muted?YP.mute():YP.unMute();YP.setVolume(100);YP.loadVideoById({videoId:c[0],startSeconds:0,endSeconds:c[2]});
-  mvT.push(setTimeout(()=>{try{if(mvDone&&YP.getPlayerState()!==1){YP.mute();YP.playVideo();}}catch(_){}},2500));}catch(_){mvFinish();}}
+function startClip(c){if(!mvDone||!YP)return;try{muted?YP.mute():YP.unMute();YP.setVolume(100);YP.loadVideoById({videoId:c[0],startSeconds:c[3]||0,endSeconds:c[2]});
+  mvT.push(setTimeout(()=>{try{const ps=YP.getPlayerState();if(mvDone&&(ps===-1||ps===2||ps===5)){YP.mute();YP.playVideo();}}catch(_){}},3500));}catch(_){mvFinish();}}
 function mvFinish(){if(!mvDone)return;const d=mvDone;mvDone=null;mvQueue=null;mvT.forEach(clearTimeout);mvT=[];try{YP&&YP.stopVideo();}catch(_){}lastClip=mvCur?mvCur[0]:"";$("mv").hidden=true;$("mvbox").classList.remove("on");d();}
 function clipFor(id,v){return (v>=4&&CLIP[id])||pickClip(v);}
 let busy=false;
