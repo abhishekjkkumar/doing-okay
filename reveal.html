@@ -104,7 +104,7 @@ h2{font-size:clamp(30px,4.2vw,58px);line-height:1.05;margin:0 0 .5em;font-weight
       <li>Click the top-left corner of the sheet to select everything, then copy (Ctrl+C).</li>
       <li>Paste it in the box below and click <b>Start the show</b>.</li>
     </ol>
-    <textarea id="paste" placeholder="Paste the sheet here (with the header row)"></textarea>
+    <textarea id="paste" placeholder="Paste the Google Sheet link (Reveal tab, published as CSV), or paste the sheet itself with its header row"></textarea>
     <p id="err" role="alert"></p>
     <div class="row"><button class="b1" id="start">Start the show</button><button class="b2" id="demo">Try with sample data</button></div>
     <p class="sub" style="font-size:15px;margin-top:14px">Only names, types, tags and fun answers are used here. Wellbeing answers are never shown on this screen.</p>
@@ -252,7 +252,16 @@ function next(){
   if(cur<SLIDES.length-1)show(cur+1);
 }
 function begin(list,isSample){people=list;$("sample").hidden=!isSample;$("bar").hidden=false;build();planSpot();show(0);}
-$("start").onclick=()=>{try{begin(load($("paste").value),false);$("paste").value="";$("err").textContent="";}catch(e){$("err").textContent=String(e);}};
+// the box takes either the pasted sheet, or the sheet's "Publish to web" CSV link (remembered on this laptop)
+const SHEETKEY="doingOkaySheet";
+async function getRows(v){v=v.trim();if(!/^https?:\/\//i.test(v))return v;
+  if(!/docs\.google\.com\/spreadsheets/.test(v))throw "That link isn't a Google Sheet. Use File > Share > Publish to web > CSV.";
+  if(!/output=csv|format=csv/.test(v))throw "Publish the Reveal tab as CSV (File > Share > Publish to web > Reveal > CSV) and paste that link.";
+  $("err").textContent="Getting the latest results...";
+  const r=await fetch(v+(v.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw "I couldn't open the sheet link. Check it is published to the web.";
+  localStorage.setItem(SHEETKEY,v);return await r.text();}
+$("start").onclick=async()=>{try{const v=$("paste").value;begin(load(await getRows(v)),false);$("err").textContent="";if(!/^https?:/i.test(v.trim()))$("paste").value="";}catch(e){$("err").textContent=String(e);}};
+(()=>{const u=localStorage.getItem(SHEETKEY);if(u&&!$("paste").value)$("paste").value=u;})();
 $("demo").onclick=()=>begin(sample(),true);
 $("next").onclick=next;$("back").onclick=()=>show(cur-1);
 $("load").onclick=()=>{timers.forEach(clearTimeout);$("bar").hidden=true;document.querySelectorAll(".slide").forEach(s=>s.hidden=s.id!=="s-setup");cur=-1;};
