@@ -6,6 +6,7 @@
 <title>Doing Okay? Quiz</title>
 <meta name="claude:search" content="A playful animated wellness quiz taken once per person. Each person answers funny one-tap personality questions, picks their weather for the week and does a short battery check on wellbeing and stress, then gets a work personality type with a cartoon blob avatar. Answers save for the organiser, who alone sees a team map, a guess-who game and a results table. Like a Big Five personality quiz crossed with a wellbeing pulse survey.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE party-game playful for the quiz and team board, gentle and plain for the private battery check
@@ -98,6 +99,13 @@ tr.flag td{background:color-mix(in srgb,var(--coral) 12%,transparent)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
 .guide ol{padding-left:20px;margin:6px 0 0}.guide li{margin-bottom:6px}
 nav[hidden]{display:none}
+#clip{position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 24px));z-index:30;background:#12142b;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px #0008;animation:flip .5s cubic-bezier(.2,1.4,.4,1) both}
+#clip[hidden]{display:none}
+.clipcap{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:var(--sun);color:#1a1d3a}
+.clipcap b{flex:1;font-size:15px;line-height:1.2}
+.clipcap button{border:0;background:#1a1d3a;color:#fff;border-radius:999px;width:36px;height:36px;font-size:22px;line-height:1;cursor:pointer}
+.clipv{position:relative;aspect-ratio:16/9}.clipv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (max-width:600px){#clip{top:10px;bottom:auto;right:12px;width:min(300px,calc(100vw - 24px))}}
 .mytag{margin:12px auto 0;display:inline-block;background:var(--sun);color:#1a1d3a;border-radius:16px;padding:10px 18px;animation:flip .8s .4s cubic-bezier(.2,1.4,.4,1) both}
 .mytag small{display:block;font-size:13px;color:#1a1d3a;opacity:.8}
 .mytag b{font-size:clamp(20px,4vw,26px);line-height:1.15}
@@ -165,6 +173,7 @@ nav[hidden]{display:none}
   <section class="view" id="v-res"><div class="card"><h2>All results</h2><p class="note">Only you, as organiser, can see this tab. Don't put it on the big screen.</p><div class="sum" id="sum"></div><div class="row" style="margin:0 0 12px"><button class="btn ghost" id="csv">Copy for Excel</button><span class="note" id="csvMsg"></span></div><textarea id="csvBox" readonly style="display:none;width:100%;height:120px;margin-bottom:12px"></textarea><div class="scroll"><table class="stack" id="rt"></table></div></div></section>
   <section class="view" id="v-guess"><div class="stage"><svg class="okie" id="okie2" viewBox="0 0 150 150" aria-hidden="true"></svg><div class="card gw" id="gcard"></div></div></section>
 </main>
+<div id="clip" hidden role="status"></div>
 <div id="conf" aria-hidden="true"></div>
 <script>
 {
@@ -339,24 +348,54 @@ const BR=["Thanks for sharing.","Got it, thank you.","Okie is listening.","You'r
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const SHAPES=['<path d="M17 30C5 21 2 14 6 8c3-4 9-4 11 1 2-5 8-5 11-1 4 6 1 13-11 22z" fill="#ff5a7a"/>','<path d="M17 2l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z" fill="#ffc93c"/>','<circle cx="17" cy="17" r="12" fill="#6c7ce8"/><circle cx="13" cy="14" r="2" fill="#fff"/><circle cx="21" cy="14" r="2" fill="#fff"/><path d="M11 20q6 6 12 0" stroke="#fff" stroke-width="2" fill="none"/>'];
 function burst(el,n){const r=el.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 34 34");s.setAttribute("class","pop");s.innerHTML=pick(SHAPES);s.style.left=(r.left+Math.random()*r.width-17)+"px";s.style.top=(r.top+Math.random()*r.height*.6-10)+"px";s.style.animationDelay=(i*.06)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),1300);}}
+
+// ---------- meme clips (YouTube, played in a small pop-up) ----------
+// [video id, caption, seconds to show]
+const CLIP={
+  c5:["2Gh4cQC1U3g","47 tabs open? Utha le re baba!",8],
+  f6:["pDQVUQDTTaM","Excel? Upendra is laughing with you.",8],
+  f4:["zaWhPfXmRfY","Jaldi wahan se hato! That's YOUR chair.",6],
+  a4:["rJgkjlopBxI","Biryani debate: jhukega nahi!",6],
+  f1:["uHlfKLszOEs","Me in a meeting I wasn't sure I needed to join",8],
+  e1:["Iels-4pCC9U","Lunch crew roll call: kitne aadmi the?",4],
+  c6:["7uatXMpIDLM","Inbox zero? Smart hai!",4],
+  f3:["yElOHixMNt8","3 chais before noon? Oh my god!",6],
+  e3:["DSK8QYbSl10","Anna banda! First to unmute.",6],
+  bi:["9RG5iV5lTO8","Picture abhi baaki hai, mere dost!",5],
+  rev:["LCI2J_k2yDI","Mogambo khush hua!",9]
+};
+const CLIP5=[["b9Mr-PYT70U","Ye aapka style hai!",5],["yElOHixMNt8","Oh my god, that's so you!",6]];
+const CLIP1=[["kiElVctmHlU","Nope. Not today.",8],["f9Kery1EyhU","Rocky does not like that. Neither do you.",8]];
+let clipN=0,clipLast=-9,clipT=0;
+function clip(key,v){
+  let c=CLIP[key];const fixed=key==="bi"||key==="rev";
+  if(!fixed){if(v!==5&&v!==1)return;if(c&&v!==5)c=null;if(!c&&st.i-clipLast<6)return;if(!c)c=pick(v===5?CLIP5:CLIP1);if(clipN>=8||st.i-clipLast<3)return;}
+  if(!c)return;clipN++;clipLast=st.i;
+  const box=$("clip");clearTimeout(clipT);
+  box.innerHTML=`<div class="clipcap"><b>${esc(c[1])}</b><button type="button" aria-label="Close clip">×</button></div><div class="clipv"><iframe src="https://www.youtube-nocookie.com/embed/${c[0]}?autoplay=1&controls=0&rel=0&playsinline=1&modestbranding=1${muted?"&mute=1":""}" title="${esc(c[1])}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  box.hidden=false;box.querySelector("button").onclick=closeClip;
+  clipT=setTimeout(closeClip,(c[2]+2)*1000);
+}
+function closeClip(){clearTimeout(clipT);const box=$("clip");box.hidden=true;box.innerHTML="";}
 let busy=false;
 function next(){
   busy=false;const to=Math.min(steps.length-1,st.i+1);
-  if(steps[to]==="rev"){const d=$("drum");okie($("drumOkie"),"wow");d.hidden=false;sfx.drum();setTimeout(()=>{d.hidden=true;st.i=to;render(1);sfx.fanfare();say("Ta-daaa!");},2200);return;}
+  if(steps[to]==="rev"){const d=$("drum");okie($("drumOkie"),"wow");d.hidden=false;sfx.drum();setTimeout(()=>{d.hidden=true;st.i=to;render(1);sfx.fanfare();say("Ta-daaa!");setTimeout(()=>clip("rev"),1600);},2200);return;}
   st.i=to;render(1);sfx.whoosh();
+  if(steps[to]==="bi")setTimeout(()=>clip("bi"),500);
 }
 $("qcard").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="go"){if(st.i===0){const n=$("nm").value.trim().replace(/\s+/g," ");if(n.length<3||!/[\p{L}]/u.test(n)){$("nmMsg").textContent="Please enter your full name.";$("nm").focus();okie($("okie"),"sad","wiggle");return;}if(!n.includes(" ")&&!$("nm").dataset.ok){$("nm").dataset.ok=1;$("nmMsg").textContent="Please add your last name too. If you only use one name, tap Let's go again.";okie($("okie"),"sad","wiggle");return;}st.name=n;}next();return;}
   if(b.id==="back"){busy=false;st.i--;render(1);return;}
   if(b.id==="retry"){save();return;}
-  if(b.id==="again"){st={i:0,name:"",a:{},wx:null};me=null;saved=false;busy=false;render(1);sfx.whoosh();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(b.id==="again"){closeClip();clipN=0;clipLast=-9;st={i:0,name:"",a:{},wx:null};me=null;saved=false;busy=false;render(1);sfx.whoosh();window.scrollTo({top:0,behavior:"smooth"});return;}
   if((b.dataset.a||b.dataset.w)&&busy)return;
   if(b.dataset.a||b.dataset.w)busy=true;
   if(b.dataset.a){const v=+b.dataset.v,isB=B.some(q=>q[0]===b.dataset.a);st.a[b.dataset.a]=v;b.setAttribute("aria-pressed","true");
     if(isB){okie($("okie"),"smile","hop");sfx.pop(2);say(pick(BR));setTimeout(next,420);return;}
     okie($("okie"),v>=4?"wow":v<=1?"sad":"smile",v>=4?"hop":"wiggle");sfx.pop(v);if(v===5){sfx.boing();burst(b,6);}if(v===1)sfx.err();
-    say(pick(REACT[v]));setTimeout(next,700);return;}
+    say(pick(REACT[v]));clip(b.dataset.a,v);setTimeout(next,700);return;}
   if(b.dataset.w){const w=b.dataset.w;st.wx=w;b.setAttribute("aria-pressed","true");okie($("okie"),w==="sun"?"wow":w==="part"?"smile":"sad","hop");say(WXR[w]);
     if(w==="sun"){sfx.sun();burst(b,5);}else if(w==="part")sfx.pop(3);else if(w==="rain")sfx.rain();else{sfx.thunder();$("qcard").classList.add("shake");setTimeout(()=>$("qcard").classList.remove("shake"),800);}
     setTimeout(next,900);}
