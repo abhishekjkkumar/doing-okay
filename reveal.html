@@ -13,7 +13,7 @@
 html,body{margin:0;height:100%}
 body{background:radial-gradient(circle at 20% 0%,#252c66,#12142b 60%);color:var(--ink);font:18px/1.45 Outfit,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer}
-.slide{position:absolute;inset:0 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
+.slide{position:absolute;inset:0 0 64px;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:3vh 4vw;text-align:center}
 .slide[hidden]{display:none}
 h1{font-size:clamp(40px,7vw,96px);line-height:1;margin:0 0 .2em;font-weight:800;letter-spacing:-.03em}
 h2{font-size:clamp(30px,4.2vw,58px);line-height:1.05;margin:0 0 .5em;font-weight:800;letter-spacing:-.02em}
@@ -37,10 +37,11 @@ h2{font-size:clamp(30px,4.2vw,58px);line-height:1.05;margin:0 0 .5em;font-weight
 .b1{background:var(--sun);color:#1a1d3a}.b2{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
 #err{color:#ff7a6e;min-height:1.4em;margin:8px 0 0}
 /* leaderboard */
-#lb{width:min(1100px,92vw);display:flex;flex-direction:column;gap:1.2vh}
+#lb{width:min(1100px,92vw);display:flex;flex-direction:column;gap:.8vh}
+#s-lb h2{margin-bottom:.3em}
 .lr{display:grid;grid-template-columns:minmax(170px,26%) 1fr 56px;align-items:center;gap:14px;text-align:left}
-.lr .nm{font-weight:800;font-size:clamp(16px,1.7vw,24px);line-height:1.1}
-.lr .tr{height:clamp(26px,4.2vh,44px);background:#ffffff10;border-radius:10px;position:relative;overflow:hidden}
+.lr .nm{font-weight:800;font-size:clamp(14px,min(1.6vw,2.6vh),24px);line-height:1.05}
+.lr .tr{height:clamp(18px,4.2vh,44px);background:#ffffff10;border-radius:10px;position:relative;overflow:hidden}
 .lr .fl{position:absolute;inset:0 auto 0 0;width:0;border-radius:10px;transition:width 1.2s cubic-bezier(.2,1,.3,1);display:flex;align-items:center;padding-left:10px;white-space:nowrap;overflow:hidden;color:#1a1d3a;font-weight:700;font-size:clamp(12px,1.1vw,16px)}
 .lr .ct{font-weight:800;font-size:clamp(20px,2vw,30px);color:var(--sun);opacity:0;transition:opacity .4s 1s}
 .lr.go .ct{opacity:1}
