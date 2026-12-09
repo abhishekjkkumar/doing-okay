@@ -382,9 +382,9 @@ window.onYouTubeIframeAPIReady=()=>{try{YP=new YT.Player("mvplayer",{host:"https
   events:{onReady:()=>{ypReady=true;if(mvQueue){const q=mvQueue;mvQueue=null;startClip(q);}},onStateChange:mvState,onError:()=>mvFinish()}});}catch(_){ypFail=true;}};
 setTimeout(()=>{if(!ypReady&&!window.YT)ypFail=true;},15000);
 function mvState(e){if(!mvDone)return;
-  if(e.data===1){$("mvbox").classList.add("on");$("mvwait").style.display="none";const bar=$("mvbar");const d=Math.max(1,(mvCur[2]||6)-Math.max(YP.getCurrentTime()||0,mvCur[3]||0));bar.style.transition="none";bar.style.width="0";void bar.offsetWidth;bar.style.transition=`width ${d}s linear`;bar.style.width="100%";}
+  if(e.data===1){try{if(YP.isMuted()&&!mvSilent){YP.unMute();YP.setVolume(100);}}catch(_){}$("mvbox").classList.add("on");$("mvwait").style.display="none";const bar=$("mvbar");const d=Math.max(1,(mvCur[2]||6)-Math.max(YP.getCurrentTime()||0,mvCur[3]||0));bar.style.transition="none";bar.style.width="0";void bar.offsetWidth;bar.style.transition=`width ${d}s linear`;bar.style.width="100%";}
   if(e.data===0)mvFinish();}
-let mvCur=null;
+let mvCur=null,mvSilent=false;
 function playClip(c,done){
   if(!c||ypFail){done();return;}
   mvDone=done;mvCur=c;const m=$("mv");$("mvcap").textContent=c[1];$("mvbox").classList.remove("on");$("mvwait").style.display="";$("mvbar").style.width="0";okie($("mvOkie"),"wow");m.hidden=false;
@@ -392,8 +392,9 @@ function playClip(c,done){
   mvT.push(setTimeout(mvFinish,(c[2]+9)*1000)); // hard stop
   if(ypReady)startClip(c);else mvQueue=c;
 }
-function startClip(c){if(!mvDone||!YP)return;try{muted?YP.mute():YP.unMute();YP.setVolume(100);YP.loadVideoById({videoId:c[0],startSeconds:c[3]||0,endSeconds:c[2]});
-  mvT.push(setTimeout(()=>{try{const ps=YP.getPlayerState();if(mvDone&&(ps===-1||ps===2||ps===5)){YP.mute();YP.playVideo();}}catch(_){}},3500));}catch(_){mvFinish();}}
+function startClip(c){if(!mvDone||!YP)return;mvSilent=false;try{YP.unMute();YP.setVolume(100);YP.loadVideoById({videoId:c[0],startSeconds:c[3]||0,endSeconds:c[2]});
+  mvT.push(setTimeout(()=>{try{const ps=YP.getPlayerState();if(mvDone&&(ps===-1||ps===2||ps===5)){YP.unMute();YP.playVideo();}}catch(_){}},3000));
+  mvT.push(setTimeout(()=>{try{const ps=YP.getPlayerState();if(mvDone&&(ps===-1||ps===2||ps===5)){mvSilent=true;YP.mute();YP.playVideo();}}catch(_){}},5500)); /* phone blocked sound: play silently rather than not at all */}catch(_){mvFinish();}}
 function mvFinish(){if(!mvDone)return;const d=mvDone;mvDone=null;mvQueue=null;mvT.forEach(clearTimeout);mvT=[];try{YP&&YP.stopVideo();}catch(_){}lastClip=mvCur?mvCur[0]:"";$("mv").hidden=true;$("mvbox").classList.remove("on");d();}
 function clipFor(id,v){return (v>=4&&CLIP[id])||pickClip(v);}
 let busy=false;
